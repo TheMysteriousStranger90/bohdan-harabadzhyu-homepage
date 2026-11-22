@@ -5,6 +5,16 @@ const translations = {
     heroSubtitle: 'Full-Stack .NET Developer',
     reachMe: 'How to reach me ...',
     factsAboutMe: '...a few facts about me...',
+    quickFacts: {
+      title: 'IN BRIEF',
+      experience: { label: 'EXPERIENCE', values: ['3+ years'] },
+      employment: { label: 'EMPLOYMENT', values: ['Full-time', 'Part-time', 'Project-based'] },
+      format: { label: 'WORK FORMAT', values: ['Remote'] },
+      languages: {
+        label: 'LANGUAGES',
+        values: ['Russian — native', 'English — B1/B2', 'Italian — A1/A2'],
+      },
+    },
     footerRights: 'All rights reserved.',
     infoTitles: {
       aboutMe: 'ABOUT ME',
@@ -29,6 +39,16 @@ const translations = {
     heroSubtitle: 'Full-Stack .NET Developer',
     reachMe: 'Как связаться со мной ...',
     factsAboutMe: '...несколько фактов обо мне...',
+    quickFacts: {
+      title: 'КОРОТКО',
+      experience: { label: 'ОПЫТ', values: ['3+ года'] },
+      employment: { label: 'ЗАНЯТОСТЬ', values: ['Полная', 'Частичная', 'Проектная'] },
+      format: { label: 'ФОРМАТ', values: ['Удалённо'] },
+      languages: {
+        label: 'ЯЗЫКИ',
+        values: ['Русский — родной', 'Английский — B1/B2', 'Итальянский — A1/A2'],
+      },
+    },
     footerRights: 'Все права защищены.',
     infoTitles: {
       aboutMe: 'ОБО МНЕ',

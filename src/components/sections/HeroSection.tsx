@@ -13,6 +13,7 @@ import { FaTelegram } from 'react-icons/fa';
 import Footer from '@/components/layout/Footer';
 import ProfileSection from '@/components/sections/ProfileSection';
 import InfoCard from '@/components/sections/InfoCard';
+import QuickFactsCard from '@/components/sections/QuickFactsCard';
 import ContactIcon from '@/components/ui/ContactIcon';
 import ThemeToggleButton from '@/components/ui/ThemeToggleButton';
 import LanguageToggleButton from '@/components/ui/LanguageToggleButton';
@@ -140,6 +141,8 @@ const HeroSection: React.FC = () => {
           {t.factsAboutMe}
         </chakra.h2>
       </Box>
+
+      <QuickFactsCard />
 
       <SimpleGrid columns={{ base: 1, xl: 2 }} spacing="20" mt={16} mx="auto">
         {infoItems.map((cardInfo) => (

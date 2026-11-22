@@ -16,6 +16,22 @@ test.describe('home page', () => {
     await expect(page.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /^https:\/\/github\.com\//);
   });
 
+  test('quick facts block shows experience, employment, format and languages', async ({ page }) => {
+    await page.goto('/');
+    const facts = page.getByRole('region', { name: 'IN BRIEF' });
+
+    await expect(facts).toContainText('3+ years');
+    await expect(facts).toContainText('Russian — native');
+    await expect(facts).toContainText('English — B1/B2');
+    await expect(facts).toContainText('Italian — A1/A2');
+    await expect(facts).not.toContainText(/time ?zone|UTC|relocat/i);
+
+    await page.getByRole('button', { name: 'Toggle language' }).click();
+    const factsRu = page.getByRole('region', { name: 'КОРОТКО' });
+    await expect(factsRu).toContainText('Русский — родной');
+    await expect(factsRu).toContainText('Итальянский — A1/A2');
+  });
+
   test('every external link opens safely', async ({ page }) => {
     await page.goto('/');
     const external = page.locator('a[target="_blank"]');
