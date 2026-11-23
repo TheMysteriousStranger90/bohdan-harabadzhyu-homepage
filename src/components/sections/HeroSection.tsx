@@ -8,7 +8,7 @@ import {
   Stack,
   useColorModeValue,
 } from '@chakra-ui/react';
-import { FiGithub, FiMail } from 'react-icons/fi';
+import { FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 import { FaTelegram } from 'react-icons/fa';
 import Footer from '@/components/layout/Footer';
 import ProfileSection from '@/components/sections/ProfileSection';
@@ -127,6 +127,11 @@ const HeroSection: React.FC = () => {
               label="GitHub"
               link="https://github.com/TheMysteriousStranger90"
               icon={<FiGithub size={32} />}
+            />
+            <ContactIcon
+              label="LinkedIn"
+              link="https://www.linkedin.com/in/bohdan-h-47a24b319/"
+              icon={<FiLinkedin size={32} />}
             />
           </Stack>
         </chakra.h1>

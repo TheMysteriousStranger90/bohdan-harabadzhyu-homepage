@@ -21,6 +21,7 @@ export const PERSON_JOB_TITLE = 'Full-Stack .NET Developer';
 /** Official profiles — the same ones linked from the page. Used for schema.org `sameAs`. */
 export const PERSON_SAME_AS = [
   'https://github.com/TheMysteriousStranger90',
+  'https://www.linkedin.com/in/bohdan-h-47a24b319/',
   'https://www.youtube.com/@TheMysteriousStranger90',
   'https://t.me/TheMysteriousStranger90',
   'https://dev.to/themysteriousstranger90',

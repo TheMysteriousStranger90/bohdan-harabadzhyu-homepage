@@ -14,6 +14,7 @@ test.describe('home page', () => {
     );
     await expect(page.getByRole('link', { name: 'Telegram', exact: true })).toHaveAttribute('href', /^https:\/\/t\.me\//);
     await expect(page.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /^https:\/\/github\.com\//);
+    await expect(page.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', /^https:\/\/www\.linkedin\.com\/in\//);
   });
 
   test('quick facts block shows experience, employment, format and languages', async ({ page }) => {

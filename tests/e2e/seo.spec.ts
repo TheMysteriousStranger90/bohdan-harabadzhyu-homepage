@@ -58,6 +58,7 @@ test.describe('SEO & identity', () => {
     expect(person.sameAs).toEqual(
       expect.arrayContaining([
         'https://github.com/TheMysteriousStranger90',
+        'https://www.linkedin.com/in/bohdan-h-47a24b319/',
         'https://www.youtube.com/@TheMysteriousStranger90',
       ]),
     );
