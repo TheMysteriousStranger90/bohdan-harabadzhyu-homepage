@@ -18,13 +18,7 @@ const ProfileSection: React.FC<ProfileSectionProps> = ({ profileSrc }) => {
   return (
     <SubSection id="profile">
       <Flex align="center" justify="center" wrap="wrap" pt={2}>
-        <Box
-          display="block"
-          minW={{ base: '210px', sm: '210px', md: '0 0 0 50px' }}
-          h="100%"
-          px={{ base: 2, sm: 2 }}
-          py={2}
-        >
+        <Box display="block" minW="210px" h="100%" px={2} py={2}>
           <NextLink href="/arts">
             <Image
               w="100%"

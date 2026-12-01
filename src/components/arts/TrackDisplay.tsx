@@ -56,6 +56,10 @@ const loadWidgetApi = (): Promise<void> => {
 const SEEK_STEP_MS = 5_000;
 const SEEK_PAGE_MS = 15_000;
 
+// If the widget is not ready (or a track switch has not finished) by then, show a fallback
+// message instead of an endless spinner. A late READY / load callback still recovers the player.
+const PLAYER_TIMEOUT_MS = 15_000;
+
 const formatTime = (ms: number) => {
   const totalSec = Math.floor(ms / 1000);
   const m = Math.floor(totalSec / 60);
@@ -92,6 +96,9 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
   // The iframe is created once and reused; track changes go through widget.load()
   const initialUrlRef = useRef(track.url);
   const loadedUrlRef = useRef(track.url);
+  // Identifies the latest widget.load() call, so a late callback of an earlier one is ignored
+  const loadIdRef = useRef(0);
+  const loadTimeoutRef = useRef<number | undefined>(undefined);
 
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -102,6 +109,8 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
   // (otherwise the click can land before the new track is actually loaded,
   // silently getting dropped and requiring a second click to work)
   const [switchingTrack, setSwitchingTrack] = useState(false);
+  // The widget API failed to load, or the widget did not respond in time
+  const [failed, setFailed] = useState(false);
 
   // Exact same values as PoemDisplay / InfoCard
   const backgroundColor = useColorModeValue('#1363d2', '#68217a');
@@ -137,6 +146,7 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
         widget.bind(Events.READY, () => {
           if (cancelled) return;
           setReady(true);
+          setFailed(false);
           widget.getDuration(ms => {
             if (!cancelled) setDuration(ms);
           });
@@ -159,11 +169,13 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
         });
       })
       .catch(() => {
-        /* player stays in loading state; the SoundCloud link below still works */
+        // The SoundCloud link below still works; the player shows a fallback message
+        if (!cancelled) setFailed(true);
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(loadTimeoutRef.current);
       const widget = widgetRef.current;
       widgetRef.current = null;
       // Quiet the widget before the iframe leaves the DOM, otherwise the
@@ -179,6 +191,13 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
     };
   }, []);
 
+  // The widget never became ready (blocked iframe, network problems) — stop the spinner
+  useEffect(() => {
+    if (ready || failed) return;
+    const id = window.setTimeout(() => setFailed(true), PLAYER_TIMEOUT_MS);
+    return () => window.clearTimeout(id);
+  }, [ready, failed]);
+
   // Switching to another track — reuse the same iframe via widget.load()
   useEffect(() => {
     if (!ready || loadedUrlRef.current === track.url) return;
@@ -191,13 +210,30 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
     setPosition(0);
     setDuration(0);
     setSwitchingTrack(true);
+    setFailed(false);
+
+    const loadId = ++loadIdRef.current;
+    const finishSwitch = () => {
+      window.clearTimeout(loadTimeoutRef.current);
+      switchingRef.current = false;
+      setSwitchingTrack(false);
+    };
+
+    window.clearTimeout(loadTimeoutRef.current);
+    loadTimeoutRef.current = window.setTimeout(() => {
+      if (loadId !== loadIdRef.current) return;
+      finishSwitch();
+      setFailed(true);
+    }, PLAYER_TIMEOUT_MS);
+
     widgetRef.current?.load(track.url, {
       auto_play: false,
       show_teaser: false,
       callback: () => {
+        if (loadId !== loadIdRef.current) return;
+        finishSwitch();
+        setFailed(false);
         widgetRef.current?.getDuration(ms => setDuration(ms));
-        switchingRef.current = false;
-        setSwitchingTrack(false);
       },
     });
   }, [ready, track.url]);
@@ -240,6 +276,12 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
     const newPosition = positionFromPointer(e.clientX);
     setPosition(newPosition);
     widgetRef.current?.seekTo(newPosition);
+  };
+
+  // The gesture was interrupted (scroll took over, pointer capture lost): stop seeking without
+  // jumping, so PLAY_PROGRESS updates the bar again.
+  const handlePointerCancel = () => {
+    seekingRef.current = false;
   };
 
   // Keyboard support for the seek slider (WAI-ARIA slider pattern)
@@ -333,77 +375,85 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
               {track.title}
             </chakra.p>
 
-            {/* Custom player */}
-            <Flex align="center" gap={4}>
-              <IconButton
-                aria-label={playing ? 'Pause' : 'Play'}
-                icon={
-                  ready && !switchingTrack
-                    ? playing
-                      ? <FiPause size={20} />
-                      : <FiPlay size={20} style={{marginLeft: '2px'}} />
-                    : <Spinner size="sm" color={playIconColor} />
-                }
-                onClick={togglePlay}
-                isDisabled={!ready || switchingTrack}
-                isRound
-                size="lg"
-                bg={playBg}
-                color={playIconColor}
-                flexShrink={0}
-                transition="transform 0.15s, background 0.15s"
-                _hover={{bg: playHoverBg, transform: 'scale(1.06)'}}
-                _active={{bg: playHoverBg, transform: 'scale(0.97)'}}
-                _disabled={{bg: playBg, cursor: 'default', opacity: 0.8}}
-              />
+            {/* Custom player (or a fallback message if the SoundCloud widget is unavailable) */}
+            {failed ? (
+              <Text role="status" fontFamily="var(--font-lora)" color={textColor}>
+                {t.arts.playerUnavailable}
+              </Text>
+            ) : (
+              <Flex align="center" gap={4}>
+                <IconButton
+                  aria-label={playing ? 'Pause' : 'Play'}
+                  icon={
+                    ready && !switchingTrack
+                      ? playing
+                        ? <FiPause size={20} />
+                        : <FiPlay size={20} style={{marginLeft: '2px'}} />
+                      : <Spinner size="sm" color={playIconColor} />
+                  }
+                  onClick={togglePlay}
+                  isDisabled={!ready || switchingTrack}
+                  isRound
+                  size="lg"
+                  bg={playBg}
+                  color={playIconColor}
+                  flexShrink={0}
+                  transition="transform 0.15s, background 0.15s"
+                  _hover={{bg: playHoverBg, transform: 'scale(1.06)'}}
+                  _active={{bg: playHoverBg, transform: 'scale(0.97)'}}
+                  _disabled={{bg: playBg, cursor: 'default', opacity: 0.8}}
+                />
 
-              <Box flex="1">
-                {/* Progress bar — click or drag to seek */}
-                <Box
-                  ref={barRef}
-                  position="relative"
-                  h="8px"
-                  borderRadius="full"
-                  bg={barTrackBg}
-                  cursor={ready ? 'pointer' : 'default'}
-                  sx={{touchAction: 'none'}}
-                  onPointerDown={handlePointerDown}
-                  onPointerMove={handlePointerMove}
-                  onPointerUp={handlePointerUp}
-                  onKeyDown={handleKeyDown}
-                  role="slider"
-                  tabIndex={seekable ? 0 : -1}
-                  aria-label="Seek"
-                  aria-disabled={!seekable}
-                  aria-orientation="horizontal"
-                  aria-valuemin={0}
-                  aria-valuemax={Math.round(duration / 1000)}
-                  aria-valuenow={Math.round(position / 1000)}
-                  aria-valuetext={`${formatTime(position)} of ${duration ? formatTime(duration) : '–:––'}`}
-                  _focusVisible={{outline: '2px solid', outlineColor: barFillBg, outlineOffset: '4px'}}
-                >
+                <Box flex="1">
+                  {/* Progress bar — click or drag to seek */}
                   <Box
-                    position="absolute"
-                    left={0}
-                    top={0}
-                    bottom={0}
-                    w={`${progressPercent}%`}
+                    ref={barRef}
+                    position="relative"
+                    h="8px"
                     borderRadius="full"
-                    bg={barFillBg}
-                    transition={seekingRef.current ? 'none' : 'width 0.2s linear'}
-                  />
-                </Box>
+                    bg={barTrackBg}
+                    cursor={ready ? 'pointer' : 'default'}
+                    sx={{touchAction: 'none'}}
+                    onPointerDown={handlePointerDown}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUp}
+                    onPointerCancel={handlePointerCancel}
+                    onLostPointerCapture={handlePointerCancel}
+                    onKeyDown={handleKeyDown}
+                    role="slider"
+                    tabIndex={seekable ? 0 : -1}
+                    aria-label="Seek"
+                    aria-disabled={!seekable}
+                    aria-orientation="horizontal"
+                    aria-valuemin={0}
+                    aria-valuemax={Math.round(duration / 1000)}
+                    aria-valuenow={Math.round(position / 1000)}
+                    aria-valuetext={`${formatTime(position)} of ${duration ? formatTime(duration) : '–:––'}`}
+                    _focusVisible={{outline: '2px solid', outlineColor: barFillBg, outlineOffset: '4px'}}
+                  >
+                    <Box
+                      position="absolute"
+                      left={0}
+                      top={0}
+                      bottom={0}
+                      w={`${progressPercent}%`}
+                      borderRadius="full"
+                      bg={barFillBg}
+                      transition={seekingRef.current ? 'none' : 'width 0.2s linear'}
+                    />
+                  </Box>
 
-                <Flex justify="space-between" mt={1.5}>
-                  <Text fontSize="xs" fontFamily="var(--font-lora)" color={textColor} opacity={0.75}>
-                    {formatTime(position)}
-                  </Text>
-                  <Text fontSize="xs" fontFamily="var(--font-lora)" color={textColor} opacity={0.75}>
-                    {duration ? formatTime(duration) : '–:––'}
-                  </Text>
-                </Flex>
-              </Box>
-            </Flex>
+                  <Flex justify="space-between" mt={1.5}>
+                    <Text fontSize="xs" fontFamily="var(--font-lora)" color={textColor} opacity={0.75}>
+                      {formatTime(position)}
+                    </Text>
+                    <Text fontSize="xs" fontFamily="var(--font-lora)" color={textColor} opacity={0.75}>
+                      {duration ? formatTime(duration) : '–:––'}
+                    </Text>
+                  </Flex>
+                </Box>
+              </Flex>
+            )}
 
             {/* Attribution link — required by SoundCloud when using a custom UI */}
             <chakra.p fontFamily="var(--font-lora)" fontSize="14px" color={textColor} mt={5} opacity={0.7}>

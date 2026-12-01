@@ -51,6 +51,9 @@ const nextConfig = (phase) => {
     reactStrictMode: true,
     env: {
       NEXT_PUBLIC_SITE_URL: resolveSiteUrl(process.env, { allowLocalhost: isDev }),
+      // Inlined into both the server and the client bundle, so the prerendered footer and the
+      // first client render agree; Footer then switches to the visitor's current year.
+      NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()),
     },
     async headers() {
       return [{ source: '/:path*', headers: securityHeaders }];

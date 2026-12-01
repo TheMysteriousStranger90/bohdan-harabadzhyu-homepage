@@ -17,9 +17,7 @@ const ContactIcon: React.FC<ContactIconProps> = ({ label, link, icon }) => {
       as="a"
       aria-label={label}
       isRound
-      tabIndex={0}
       size="lg"
-      colorScheme="grey"
       color={buttonColor}
       backgroundColor={buttonBackground}
       href={link}
@@ -28,6 +26,7 @@ const ContactIcon: React.FC<ContactIconProps> = ({ label, link, icon }) => {
       icon={icon}
       variant="ghost"
       _hover={{ backgroundColor: hoverBackground }}
+      _active={{ backgroundColor: hoverBackground }}
     />
   );
 };

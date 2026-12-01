@@ -30,7 +30,7 @@ const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
         {Array.isArray(content) ? (
           <chakra.p
             fontFamily="var(--font-lora)"
-            fontWeight="large"
+            fontWeight="normal"
             fontSize="20px"
             color={textColor}
             maxHeight="160px"
@@ -56,7 +56,7 @@ const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
             ))}
           </chakra.p>
         ) : (
-          <chakra.p fontFamily="var(--font-lora)" fontWeight="large" fontSize="20px" color={textColor}>
+          <chakra.p fontFamily="var(--font-lora)" fontWeight="normal" fontSize="20px" color={textColor}>
             {content}
           </chakra.p>
         )}

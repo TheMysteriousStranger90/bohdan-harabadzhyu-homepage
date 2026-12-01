@@ -245,3 +245,15 @@ test.describe('/arts accessibility', () => {
     });
   }
 });
+
+test.describe('player fallback', () => {
+  test('shows a message instead of an endless spinner when the SoundCloud API fails', async ({ page }) => {
+    // Registered after mockSoundCloud, so it takes precedence for api.js
+    await page.route('https://w.soundcloud.com/player/api.js', route => route.abort());
+    await page.goto(`/arts?track=${track2.id}`);
+
+    await expect(page.getByRole('status')).toContainText('The player could not be loaded');
+    await expect(page.getByRole('button', { name: 'Play' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Listen on SoundCloud/ })).toHaveAttribute('href', track2.url);
+  });
+});

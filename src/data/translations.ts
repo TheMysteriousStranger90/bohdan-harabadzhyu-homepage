@@ -33,6 +33,7 @@ const translations = {
       backToMain: 'Back to main page',
       readOn: 'Read on poeziya.ru',
       listenOn: 'Listen on SoundCloud',
+      playerUnavailable: 'The player could not be loaded. You can still listen on SoundCloud.',
     },
   },
   ru: {
@@ -67,6 +68,7 @@ const translations = {
       backToMain: 'Вернуться на главную',
       readOn: 'Читать на poeziya.ru',
       listenOn: 'Слушать на SoundCloud',
+      playerUnavailable: 'Не удалось загрузить плеер. Трек можно послушать на SoundCloud.',
     },
   },
 } as const;

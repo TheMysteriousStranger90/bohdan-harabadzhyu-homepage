@@ -19,7 +19,6 @@ const HomeSeo: React.FC = () => {
       <title key="title">{SITE_TITLE}</title>
       <meta key="description" name="description" content={SITE_DESCRIPTION} />
       <meta key="viewport" name="viewport" content="width=device-width, initial-scale=1" />
-      <link key="icon" rel="icon" href="/favicon.ico" />
       {canonical && <link key="canonical" rel="canonical" href={canonical} />}
 
       <meta key="og:type" property="og:type" content="website" />

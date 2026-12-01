@@ -52,7 +52,7 @@ const LinksMenuButton: React.FC = () => {
           href="https://dev.to/themysteriousstranger90"
         >
           <Box
-            as="img" src="./devdotto.svg" alt="Dev.to"
+            as="img" src="/devdotto.svg" alt=""
             borderRadius="md" border="1px solid" borderColor={borderColor}
             p={1} mr={2} width="30px" height="30px"
           />
@@ -63,7 +63,7 @@ const LinksMenuButton: React.FC = () => {
           href="https://medium.com/@bohdan.harabadzhyu"
         >
           <Box
-            as="img" src="./medium.svg" alt="Medium"
+            as="img" src="/medium.svg" alt=""
             borderRadius="md" border="1px solid" borderColor={borderColor}
             p={1} mr={2} width="30px" height="30px"
           />
@@ -74,7 +74,7 @@ const LinksMenuButton: React.FC = () => {
           href="https://habr.com/ru/users/TheMysteriousStranger90/articles/"
         >
           <Box
-            as="img" src="./habr.svg" alt="Medium"
+            as="img" src="/habr.svg" alt=""
             borderRadius="md" border="1px solid" borderColor={borderColor}
             p={1} mr={2} width="30px" height="30px"
           />

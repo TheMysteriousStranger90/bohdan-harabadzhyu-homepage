@@ -49,10 +49,10 @@ const HeroSection: React.FC = () => {
   );
 
   const infoItems: InfoItem[] = [
-    { index: 1, title: t.infoTitles.aboutMe, content: t.infoContent.aboutMe, logo: './smile.svg' },
-    { index: 2, title: t.infoTitles.education, content: t.infoContent.education, logo: './book.svg' },
-    { index: 3, title: t.infoTitles.skills, content: t.infoContent.skills, logo: './cpu.svg' },
-    { index: 4, title: t.infoTitles.personalProjects, content: MY_PROJECTS, logo: './terminal.svg' },
+    { index: 1, title: t.infoTitles.aboutMe, content: t.infoContent.aboutMe, logo: '/smile.svg' },
+    { index: 2, title: t.infoTitles.education, content: t.infoContent.education, logo: '/book.svg' },
+    { index: 3, title: t.infoTitles.skills, content: t.infoContent.skills, logo: '/cpu.svg' },
+    { index: 4, title: t.infoTitles.personalProjects, content: MY_PROJECTS, logo: '/terminal.svg' },
   ];
 
   return (
@@ -76,9 +76,10 @@ const HeroSection: React.FC = () => {
       </Box>
 
       <Box width={{ base: 'full', sm: 'lg', lg: 'xl' }} margin="auto">
-        <ProfileSection profileSrc="./Photo.jpg" />
+        <ProfileSection profileSrc="/Photo.jpg" />
 
-        <chakra.h3
+        {/* The page's only h1: the name (alternating spellings) and the role */}
+        <chakra.h1
           fontFamily="var(--font-lora)"
           fontWeight="bold"
           fontSize={25}
@@ -98,43 +99,56 @@ const HeroSection: React.FC = () => {
             </motion.span>
           </AnimatePresence>
           {' | '}{t.heroSubtitle}
-        </chakra.h3>
+        </chakra.h1>
 
-        <chakra.h1 py={6} fontSize={22} fontFamily="var(--font-lora)" fontWeight={600} color={textColor}>
-          {t.reachMe}
+        <Box py={6}>
+          <chakra.h2 fontSize={22} fontFamily="var(--font-lora)" fontWeight={600} color={textColor}>
+            {t.reachMe}
+          </chakra.h2>
+          {/* Contacts are a list of links, kept outside the heading (a heading may only hold text) */}
           <Stack
+            as="ul"
             aria-label="Contact information"
+            listStyleType="none"
+            m={0}
+            p={0}
             alignItems="center"
             mt={2}
             spacing={2}
-            textAlign="center"
-            pt={0}
             justifyContent="center"
             direction="row"
             width="full"
           >
-            <ContactIcon
-              label="Email"
-              link="mailto:bohdan_harabadzhyu@outlook.com"
-              icon={<FiMail size={32} />}
-            />
-            <ContactIcon
-              label="Telegram"
-              link="https://t.me/TheMysteriousStranger90"
-              icon={<FaTelegram size={32} />}
-            />
-            <ContactIcon
-              label="GitHub"
-              link="https://github.com/TheMysteriousStranger90"
-              icon={<FiGithub size={32} />}
-            />
-            <ContactIcon
-              label="LinkedIn"
-              link="https://www.linkedin.com/in/bohdan-h-47a24b319/"
-              icon={<FiLinkedin size={32} />}
-            />
+            <li>
+              <ContactIcon
+                label="Email"
+                link="mailto:bohdan_harabadzhyu@outlook.com"
+                icon={<FiMail size={32} />}
+              />
+            </li>
+            <li>
+              <ContactIcon
+                label="Telegram"
+                link="https://t.me/TheMysteriousStranger90"
+                icon={<FaTelegram size={32} />}
+              />
+            </li>
+            <li>
+              <ContactIcon
+                label="GitHub"
+                link="https://github.com/TheMysteriousStranger90"
+                icon={<FiGithub size={32} />}
+              />
+            </li>
+            <li>
+              <ContactIcon
+                label="LinkedIn"
+                link="https://www.linkedin.com/in/bohdan-h-47a24b319/"
+                icon={<FiLinkedin size={32} />}
+              />
+            </li>
           </Stack>
-        </chakra.h1>
+        </Box>
 
         <chakra.h2
           margin="auto"

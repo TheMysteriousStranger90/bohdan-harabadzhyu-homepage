@@ -58,7 +58,6 @@ export const collectCspViolations = async (page: Page) => {
  * suite). Delete an entry once the underlying problem is fixed, so the test starts guarding it.
  */
 export const KNOWN_AXE_ISSUES = [
-  'html-has-lang', // <html> has no lang attribute (needs pages/_document.tsx)
   'label-content-name-mismatch', // "Toggle language" aria-label vs. visible "RU"/"EN" text
   'svg-img-alt', // SoundCloud icon in TrackDisplay has role="img" but no accessible name
 ];

@@ -1,0 +1,13 @@
+{
+  "name": "Bohdan Harabadzhyu",
+  "short_name": "Bohdan H.",
+  "description": "Personal homepage of Bohdan Harabadzhyu, Full-Stack .NET Developer",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#202023",
+  "theme_color": "#202023",
+  "icons": [
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
