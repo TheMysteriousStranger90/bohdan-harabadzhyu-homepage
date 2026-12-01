@@ -1,5 +1,5 @@
 import React from 'react';
-import { chakra, Flex, Grid, useColorModeValue } from '@chakra-ui/react';
+import { chakra, Flex, Grid } from '@chakra-ui/react';
 import { useLanguage } from '@/context/LanguageContext';
 import translations from '@/data/translations';
 
@@ -22,9 +22,6 @@ const QuickFactsCard: React.FC = () => {
   const { language } = useLanguage();
   const t = translations[language].quickFacts;
 
-  const backgroundColor = useColorModeValue('#1363d2', '#68217a');
-  const textColor = useColorModeValue('#202023', '#f7fafc');
-
   const facts: Fact[] = [t.experience, t.employment, t.format, { ...t.languages, breakBefore: 2 }];
 
   return (
@@ -38,10 +35,9 @@ const QuickFactsCard: React.FC = () => {
       px={{ base: 6, md: 10 }}
       py={{ base: 6, xl: 5 }}
       rounded="xs"
-      bg={backgroundColor}
-      color={textColor}
+      bg="card.bg"
+      color="card.fg"
       textAlign="left"
-      fontFamily="var(--font-lora)"
       transition="transform 0.2s"
       // Same lift as the other cards; 1.02 on this wide strip grows it by about as many pixels
       // as 1.05 does on a 600px card, and does not push it past the viewport edge.

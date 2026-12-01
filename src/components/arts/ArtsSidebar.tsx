@@ -3,11 +3,11 @@ import {
   Box,
   chakra,
   Collapse,
+  Icon,
   Link,
   List,
   ListItem,
   Text,
-  useColorModeValue,
 } from '@chakra-ui/react';
 import NextLink from 'next/link';
 import { FiChevronUp, FiChevronDown, FiPenTool, FiMusic } from 'react-icons/fi';
@@ -47,19 +47,11 @@ interface SidebarSectionProps {
   onToggle: () => void;
   sectionRef?: React.Ref<HTMLDivElement>;
   children: React.ReactNode;
-  colors: {
-    text: string;
-    hoverBg: string;
-    chevron: string;
-    iconBg: string;
-    iconColor: string;
-    focus: string;
-  };
 }
 
 /** Collapsible section: a real <button> header (keyboard + screen reader friendly) and a list. */
 const SidebarSection: React.FC<SidebarSectionProps> = ({
-                                                         label, icon: SectionIcon, open, onToggle, sectionRef, children, colors,
+                                                         label, icon: SectionIcon, open, onToggle, sectionRef, children,
                                                        }) => {
   const panelId = useId();
 
@@ -80,8 +72,8 @@ const SidebarSection: React.FC<SidebarSectionProps> = ({
         px={2}
         borderRadius="md"
         userSelect="none"
-        _hover={{ bg: colors.hoverBg }}
-        _focusVisible={{ outline: '2px solid', outlineColor: colors.focus, outlineOffset: '2px' }}
+        _hover={{ bg: 'panel.hoverBg' }}
+        _focusVisible={{ outline: '2px solid', outlineColor: 'panel.accent', outlineOffset: '2px' }}
       >
         {/* Round icon badge — matches ContactIcon style */}
         <Box
@@ -91,8 +83,8 @@ const SidebarSection: React.FC<SidebarSectionProps> = ({
           w="34px"
           h="34px"
           borderRadius="full"
-          bg={colors.iconBg}
-          color={colors.iconColor}
+          bg="card.bg"
+          color="card.fg"
           flexShrink={0}
           aria-hidden="true"
         >
@@ -100,8 +92,7 @@ const SidebarSection: React.FC<SidebarSectionProps> = ({
         </Box>
         <Text
           as="span"
-          color={colors.text}
-          fontFamily="var(--font-lora)"
+          color="panel.fg"
           fontWeight="700"
           fontSize="sm"
           letterSpacing="wider"
@@ -109,9 +100,7 @@ const SidebarSection: React.FC<SidebarSectionProps> = ({
         >
           {label}
         </Text>
-        {open
-          ? <FiChevronUp color={colors.chevron} size={16} aria-hidden="true" />
-          : <FiChevronDown color={colors.chevron} size={16} aria-hidden="true" />}
+        <Icon as={open ? FiChevronUp : FiChevronDown} boxSize="16px" color="card.bg" aria-hidden="true" />
       </chakra.button>
 
       <Collapse in={open} animateOpacity>
@@ -128,17 +117,10 @@ interface SidebarLinkProps {
   selected: boolean;
   onNavigate?: (href: string) => void;
   children: React.ReactNode;
-  colors: {
-    text: string;
-    muted: string;
-    hoverBg: string;
-    selected: string;
-    selectedBg: string;
-  };
 }
 
 /** One poem/track. A real link, so it is focusable, middle-clickable and copyable (/arts?poem=3). */
-const SidebarLink: React.FC<SidebarLinkProps> = ({ href, selected, onNavigate, children, colors }) => {
+const SidebarLink: React.FC<SidebarLinkProps> = ({ href, selected, onNavigate, children }) => {
   // In the drawer: close first, then let the parent navigate on Drawer onCloseComplete.
   // Ctrl/Cmd/middle-click still open the link normally.
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -163,15 +145,15 @@ const SidebarLink: React.FC<SidebarLinkProps> = ({ href, selected, onNavigate, c
         py={1.5}
         px={3}
         fontSize="sm"
-        fontFamily="var(--font-lora)"
         borderRadius="md"
-        color={selected ? colors.selected : colors.muted}
+        color={selected ? 'panel.accent' : 'panel.muted'}
         fontWeight={selected ? '600' : '400'}
-        bg={selected ? colors.selectedBg : 'transparent'}
-        borderLeft={`2px solid ${selected ? colors.selected : 'transparent'}`}
+        bg={selected ? 'panel.accentBg' : 'transparent'}
+        borderLeft="2px solid"
+        borderLeftColor={selected ? 'panel.accent' : 'transparent'}
         transition="color 0.15s, background-color 0.15s"
-        _hover={{ color: colors.text, bg: colors.hoverBg, textDecoration: 'none' }}
-        _focusVisible={{ outline: '2px solid', outlineColor: colors.selected, outlineOffset: '2px' }}
+        _hover={{ color: 'panel.fg', bg: 'panel.hoverBg', textDecoration: 'none' }}
+        _focusVisible={{ outline: '2px solid', outlineColor: 'panel.accent', outlineOffset: '2px' }}
       >
         {children}
       </Link>
@@ -212,42 +194,6 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
   const { language } = useLanguage();
   const t = translations[language];
 
-  // Match main page color scheme
-  const sidebarBg = useColorModeValue('#d1e7f8', '#1a1a1e');
-  const borderColor = useColorModeValue('#93c5fd', '#2a2a2e');
-  const textColor = useColorModeValue('#202023', '#f7fafc');
-  const mutedText = useColorModeValue('#4b5563', '#9ca3af');
-  const hoverBg = useColorModeValue('rgba(19,99,210,0.06)', 'rgba(255,255,255,0.05)');
-  const selectedColor = useColorModeValue('#1363d2', '#c084fc');
-  const selectedBg = useColorModeValue('rgba(19,99,210,0.12)', 'rgba(192,132,252,0.08)');
-  const chevronColor = useColorModeValue('#1363d2', '#68217a');
-
-  const profileBorderColor = useColorModeValue('#0d47a1', '#222224');
-  const profileBoxShadow = useColorModeValue(
-    '0 4px 6px rgba(0, 0, 0, 0.1)',
-    '0 4px 6px rgba(0, 0, 0, 0.6)',
-  );
-
-  // Icon badge — same colors as ContactIcon
-  const iconBg = useColorModeValue('#1363d2', '#68217a');
-  const iconColor = useColorModeValue('#202023', '#f7fafc');
-
-  const sectionColors = {
-    text: textColor,
-    hoverBg,
-    chevron: chevronColor,
-    iconBg,
-    iconColor,
-    focus: selectedColor,
-  };
-  const linkColors = {
-    text: textColor,
-    muted: mutedText,
-    hoverBg,
-    selected: selectedColor,
-    selectedBg,
-  };
-
   return (
     <Box
       as="nav"
@@ -256,8 +202,9 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
       h="full"
       flex={variant === 'drawer' ? '1 1 auto' : undefined}
       minH={0}
-      bg={sidebarBg}
-      borderRight={variant === 'drawer' ? 'none' : `1px solid ${borderColor}`}
+      bg="panel.bg"
+      borderRight={variant === 'drawer' ? 'none' : '1px solid'}
+      borderRightColor="panel.border"
       pt={6}
       pb={variant === 'drawer' ? 'calc(1.5rem + env(safe-area-inset-bottom))' : 6}
       px={4}
@@ -284,8 +231,9 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
             w="160px"
             h="160px"
             objectFit="cover"
-            border={`0.5px solid ${profileBorderColor}`}
-            boxShadow={profileBoxShadow}
+            border="0.5px solid"
+            borderColor="photo.border"
+            boxShadow="photo"
             transition="transform 0.2s, box-shadow 0.2s"
             _hover={{
               transform: 'scale(1.05)',
@@ -304,7 +252,6 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
           icon={FiPenTool}
           open={poemsOpen}
           onToggle={() => setPoemsOpen(v => !v)}
-          colors={sectionColors}
         >
           {poems.map(poem => (
             <SidebarLink
@@ -312,7 +259,6 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
               href={`/arts?poem=${poem.id}`}
               selected={selectedPoemId === poem.id}
               onNavigate={onNavigate}
-              colors={linkColors}
             >
               {poem.title}
             </SidebarLink>
@@ -327,7 +273,6 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
         open={musicOpen}
         onToggle={() => setMusicOpen(v => !v)}
         sectionRef={musicSectionRef}
-        colors={sectionColors}
       >
         {tracks.map(track => (
           <SidebarLink
@@ -335,7 +280,6 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
             href={`/arts?track=${track.id}`}
             selected={selectedTrackId === track.id}
             onNavigate={onNavigate}
-            colors={linkColors}
           >
             {track.title}
           </SidebarLink>

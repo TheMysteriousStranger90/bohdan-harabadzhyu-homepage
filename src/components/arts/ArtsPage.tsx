@@ -1,5 +1,5 @@
 import {
-  Flex, Box, useColorModeValue, useDisclosure,
+  Flex, Box, useDisclosure,
   Drawer, DrawerOverlay, DrawerContent, DrawerCloseButton, IconButton,
 } from '@chakra-ui/react';
 import { FiMenu } from 'react-icons/fi';
@@ -13,17 +13,9 @@ import { NextPage } from 'next';
 import { useCallback, useRef, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { lora } from '@/lib/fonts';
+import { parseId } from '@/lib/query';
 import { useLanguage } from '@/context/LanguageContext';
 import translations from '@/data/translations';
-
-/** `?poem=3` / `?track=2` → 3 / 2. Anything that is not a positive integer → null. */
-const parseId = (value: string | string[] | undefined): number | null => {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw || !/^\d+$/.test(raw)) return null;
-  const id = Number(raw);
-  return id > 0 ? id : null;
-};
 
 const ArtsPage: NextPage = () => {
   const poems: Poem[] = poemsData.poems;
@@ -65,13 +57,6 @@ const ArtsPage: NextPage = () => {
     void router.replace(href, undefined, { shallow: true, scroll: false });
   }, [router]);
 
-  const gradientBackground = useColorModeValue(
-    'linear(to-r, #ebf3fc, #d1e7f8)',
-    'linear(to-r, #202023, #2c2c2e)',
-  );
-  const mobileBarBg = useColorModeValue('#d1e7f8', '#1a1a1e');
-  const mobileAccent = useColorModeValue('#1363d2', '#c084fc');
-
   const pageTitle = selectedTrack
     ? `${selectedTrack.title} | Arts`
     : selectedPoem
@@ -83,7 +68,6 @@ const ArtsPage: NextPage = () => {
       <Head>
         <title>{`Bohdan Harabadzhyu | ${pageTitle}`}</title>
         <meta name="robots" content="noindex, nofollow" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 
       <Flex
@@ -91,7 +75,7 @@ const ArtsPage: NextPage = () => {
         h="100vh"
         sx={{ '@supports (height: 100dvh)': { height: '100dvh' } }}
         overflow="hidden"
-        bgGradient={gradientBackground}
+        bgGradient="linear(to-r, page.bg, page.bgEnd)"
       >
         {/* Mobile top bar */}
         <Flex
@@ -99,7 +83,7 @@ const ArtsPage: NextPage = () => {
           align="center"
           px={4}
           py={3}
-          bg={mobileBarBg}
+          bg="panel.bg"
           flexShrink={0}
         >
           <IconButton
@@ -107,7 +91,7 @@ const ArtsPage: NextPage = () => {
             icon={<FiMenu size={20} />}
             onClick={onOpen}
             variant="ghost"
-            color={mobileAccent}
+            color="panel.accent"
           />
         </Flex>
 
@@ -142,8 +126,7 @@ const ArtsPage: NextPage = () => {
       >
         <DrawerOverlay />
         <DrawerContent
-          bg={mobileBarBg}
-          className={lora.variable}
+          bg="panel.bg"
           sx={{ '@supports (height: 100dvh)': { height: '100dvh', maxHeight: '100dvh' } }}
         >
           <DrawerCloseButton zIndex={2} />

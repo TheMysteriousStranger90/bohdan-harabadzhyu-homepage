@@ -26,6 +26,11 @@ const translations = {
       },
     },
     footerRights: 'All rights reserved.',
+    notFound: {
+      title: 'Page not found',
+      text: "This page doesn't exist or has moved.",
+      home: 'Back to the home page',
+    },
     infoTitles: {
       aboutMe: 'ABOUT ME',
       education: 'EDUCATION',
@@ -74,6 +79,11 @@ const translations = {
       },
     },
     footerRights: 'Все права защищены.',
+    notFound: {
+      title: 'Страница не найдена',
+      text: 'Такой страницы нет или она переехала.',
+      home: 'Вернуться на главную',
+    },
     infoTitles: {
       aboutMe: 'ОБО МНЕ',
       education: 'ОБРАЗОВАНИЕ',

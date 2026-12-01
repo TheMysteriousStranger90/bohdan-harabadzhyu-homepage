@@ -2,7 +2,9 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "incremental": false,
-    "baseUrl": ".."
+    "baseUrl": "..",
+    // unit tests run on Node's built-in type stripping, which needs explicit .ts extensions
+    "allowImportingTsExtensions": true
   },
   "include": ["./**/*.ts", "../playwright.config.ts", "../next-env.d.ts"],
   "exclude": ["../node_modules"]

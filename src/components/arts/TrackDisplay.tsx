@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Box, chakra, Flex, IconButton, Spinner, Text, useColorModeValue} from '@chakra-ui/react';
+import {Box, chakra, Flex, IconButton, Spinner, Text} from '@chakra-ui/react';
 import {FiPause, FiPlay} from 'react-icons/fi';
 import {useLanguage} from '@/context/LanguageContext';
 import translations from '@/data/translations';
@@ -113,20 +113,8 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
   // The widget API failed to load, or the widget did not respond in time
   const [failed, setFailed] = useState(false);
 
-  // Exact same values as PoemDisplay / InfoCard
-  const backgroundColor = useColorModeValue('#1363d2', '#68217a');
-  const textColor = useColorModeValue('#202023', '#f7fafc');
-  const linkHoverColor = useColorModeValue('#f7fafc', '#202023');
-
-  // Custom player controls — in light mode they take the poem text color
-  // (#202023), in dark mode a light circle with the card-colored icon
-  const playBg = useColorModeValue('#202023', 'rgba(255, 255, 255, 0.92)');
-  const playHoverBg = useColorModeValue('#33333a', '#ffffff');
-  // Icon takes the card color — blue on the dark button in light mode,
-  // purple on the light button in dark mode
-  const playIconColor = backgroundColor;
-  const barTrackBg = useColorModeValue('rgba(32, 32, 35, 0.25)', 'rgba(0, 0, 0, 0.25)');
-  const barFillBg = useColorModeValue('#202023', 'rgba(255, 255, 255, 0.95)');
+  // Player colors (theme tokens): the play button is a dark circle in light mode and a light one
+  // in dark mode; its icon takes the card color (card.bg). The bar uses player.track / player.fill.
 
   const embedSrc =
     'https://w.soundcloud.com/player/?url=' +
@@ -361,16 +349,15 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
             w="full"
             rounded="xs"
             p={{base: 4, md: 6}}
-            bg={backgroundColor}
+            bg="card.bg"
             transition="transform 0.2s, box-shadow 0.2s"
             _hover={{transform: 'translateY(-4px)', boxShadow: '2xl'}}
             textAlign="center"
           >
             <chakra.p
-              fontFamily="var(--font-lora)"
               fontWeight="bold"
               fontSize={{base: 16, md: 20}}
-              color={textColor}
+              color="card.fg"
               mb={5}
             >
               {track.title}
@@ -378,7 +365,7 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
 
             {/* Custom player (or a fallback message if the SoundCloud widget is unavailable) */}
             {failed ? (
-              <Text role="status" fontFamily="var(--font-lora)" color={textColor}>
+              <Text role="status" color="card.fg">
                 {t.arts.playerUnavailable}
               </Text>
             ) : (
@@ -390,19 +377,19 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
                       ? playing
                         ? <FiPause size={20} />
                         : <FiPlay size={20} style={{marginLeft: '2px'}} />
-                      : <Spinner size="sm" color={playIconColor} />
+                      : <Spinner size="sm" color="card.bg" />
                   }
                   onClick={togglePlay}
                   isDisabled={!ready || switchingTrack}
                   isRound
                   size="lg"
-                  bg={playBg}
-                  color={playIconColor}
+                  bg="player.button"
+                  color="card.bg"
                   flexShrink={0}
                   transition="transform 0.15s, background 0.15s"
-                  _hover={{bg: playHoverBg, transform: 'scale(1.06)'}}
-                  _active={{bg: playHoverBg, transform: 'scale(0.97)'}}
-                  _disabled={{bg: playBg, cursor: 'default', opacity: 0.8}}
+                  _hover={{bg: 'player.buttonHover', transform: 'scale(1.06)'}}
+                  _active={{bg: 'player.buttonHover', transform: 'scale(0.97)'}}
+                  _disabled={{bg: 'player.button', cursor: 'default', opacity: 0.8}}
                 />
 
                 <Box flex="1">
@@ -412,7 +399,7 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
                     position="relative"
                     h="8px"
                     borderRadius="full"
-                    bg={barTrackBg}
+                    bg="player.track"
                     cursor={ready ? 'pointer' : 'default'}
                     sx={{touchAction: 'none'}}
                     onPointerDown={handlePointerDown}
@@ -430,7 +417,7 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
                     aria-valuemax={Math.round(duration / 1000)}
                     aria-valuenow={Math.round(position / 1000)}
                     aria-valuetext={`${formatTime(position)} ${t.arts.timeOf} ${duration ? formatTime(duration) : '–:––'}`}
-                    _focusVisible={{outline: '2px solid', outlineColor: barFillBg, outlineOffset: '4px'}}
+                    _focusVisible={{outline: '2px solid', outlineColor: 'player.fill', outlineOffset: '4px'}}
                   >
                     <Box
                       position="absolute"
@@ -439,16 +426,16 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
                       bottom={0}
                       w={`${progressPercent}%`}
                       borderRadius="full"
-                      bg={barFillBg}
+                      bg="player.fill"
                       transition={seekingRef.current ? 'none' : 'width 0.2s linear'}
                     />
                   </Box>
 
                   <Flex justify="space-between" mt={1.5}>
-                    <Text fontSize="xs" fontFamily="var(--font-lora)" color={textColor} opacity={0.75}>
+                    <Text fontSize="xs" color="card.fg" opacity={0.75}>
                       {formatTime(position)}
                     </Text>
-                    <Text fontSize="xs" fontFamily="var(--font-lora)" color={textColor} opacity={0.75}>
+                    <Text fontSize="xs" color="card.fg" opacity={0.75}>
                       {duration ? formatTime(duration) : '–:––'}
                     </Text>
                   </Flex>
@@ -457,14 +444,14 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
             )}
 
             {/* Attribution link — required by SoundCloud when using a custom UI */}
-            <chakra.p fontFamily="var(--font-lora)" fontSize="14px" color={textColor} mt={5} opacity={0.7}>
+            <chakra.p fontSize="14px" color="card.fg" mt={5} opacity={0.7}>
               <chakra.a
                 href={track.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 display="inline-flex"
                 alignItems="center"
-                _hover={{color: linkHoverColor}}
+                _hover={{color: 'card.linkHover'}}
               >
                 <SoundCloudIcon />
                 {t.arts.listenOn} ↗

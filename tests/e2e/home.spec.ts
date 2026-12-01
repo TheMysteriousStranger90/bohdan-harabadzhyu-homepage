@@ -89,3 +89,25 @@ test.describe('home page', () => {
     });
   }
 });
+
+test.describe('language preference', () => {
+  test('the chosen language survives a reload', async ({ page }) => {
+    await page.goto('/');
+    await languageToggle(page).click();
+    await expect(page.getByText('ОБО МНЕ', { exact: true })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText('ОБО МНЕ', { exact: true })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  });
+
+  test.describe('with a Russian browser', () => {
+    test.use({ locale: 'ru-RU' });
+
+    test('starts in Russian', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.getByText('ОБО МНЕ', { exact: true })).toBeVisible();
+      await expect(languageToggle(page)).toHaveText('EN');
+    });
+  });
+});

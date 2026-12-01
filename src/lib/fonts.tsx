@@ -1,9 +1,11 @@
 import { Lora } from 'next/font/google';
 
-// Lora is a variable font: without `weight` the whole 400–700 axis is loaded, so the bold / semibold
-// text used across the site gets real glyphs instead of browser-synthesized faux bold.
+// Only the regular (400) face is loaded on purpose: bold / semibold text is rendered by the
+// browser's synthesized bold, which is the look the author prefers (see CLAUDE.md). Loading the
+// 600 / 700 faces would switch headings to Lora's real bold glyphs and change their appearance.
+// _app.tsx exposes the font as the --font-lora CSS variable, used by the theme for body and headings.
 export const lora = Lora({
   subsets: ['latin', 'latin-ext', 'cyrillic'],
-  variable: '--font-lora',
+  weight: ['400'],
   display: 'swap',
 });

@@ -6,7 +6,6 @@ import {
   Icon,
   SimpleGrid,
   Stack,
-  useColorModeValue,
 } from '@chakra-ui/react';
 import { FiCode, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 import { FaTelegram } from 'react-icons/fa';
@@ -20,6 +19,7 @@ import LanguageToggleButton from '@/components/ui/LanguageToggleButton';
 import LinksMenuButton from '@/components/ui/LinksMenuButton';
 import YouTubeButton from '@/components/ui/YouTubeButton';
 import { MY_PROJECTS } from '@/data/myInformation';
+import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/lib/site';
 import type { InfoItem } from '@/data/myInformation';
 import { useLanguage } from '@/context/LanguageContext';
 import translations from '@/data/translations'
@@ -44,13 +44,6 @@ const HeroSection: React.FC = () => {
   const { language } = useLanguage();
   const t = translations[language];
 
-  const textColor = useColorModeValue('#202023', '#f7fafc');
-  const iconColor = useColorModeValue('#1363d2', '#68217a');
-  const gradientBackground = useColorModeValue(
-    'linear(to-r, #ebf3fc, #d1e7f8)',
-    'linear(to-r, #202023, #2c2c2e)',
-  );
-
   const infoItems: InfoItem[] = [
     { index: 1, title: t.infoTitles.aboutMe, content: t.infoContent.aboutMe, logo: '/smile.svg' },
     { index: 2, title: t.infoTitles.education, content: t.infoContent.education, logo: '/book.svg' },
@@ -65,7 +58,7 @@ const HeroSection: React.FC = () => {
       justifyContent="center"
       direction="column"
       width="full"
-      bgGradient={gradientBackground}
+      bgGradient="linear(to-r, page.bg, page.bgEnd)"
       minH="100vh"
       p={5}
     >
@@ -83,10 +76,9 @@ const HeroSection: React.FC = () => {
 
         {/* The page's only h1: the name (alternating spellings) and the role */}
         <chakra.h1
-          fontFamily="var(--font-lora)"
           fontWeight="bold"
           fontSize={25}
-          color={textColor}
+          color="page.fg"
           textAlign="center"
         >
           <AnimatePresence mode="wait">
@@ -105,7 +97,7 @@ const HeroSection: React.FC = () => {
         </chakra.h1>
 
         <Box py={6}>
-          <chakra.h2 fontSize={22} fontFamily="var(--font-lora)" fontWeight={600} color={textColor}>
+          <chakra.h2 fontSize={22} fontWeight={600} color="page.fg">
             {t.reachMe}
           </chakra.h2>
           {/* Contacts are a list of links, kept outside the heading (a heading may only hold text) */}
@@ -125,28 +117,28 @@ const HeroSection: React.FC = () => {
             <li>
               <ContactIcon
                 label="Email"
-                link="mailto:bohdan_harabadzhyu@outlook.com"
+                link={`mailto:${CONTACT_EMAIL}`}
                 icon={<FiMail size={32} />}
               />
             </li>
             <li>
               <ContactIcon
                 label="Telegram"
-                link="https://t.me/TheMysteriousStranger90"
+                link={SOCIAL_LINKS.telegram}
                 icon={<FaTelegram size={32} />}
               />
             </li>
             <li>
               <ContactIcon
                 label="GitHub"
-                link="https://github.com/TheMysteriousStranger90"
+                link={SOCIAL_LINKS.github}
                 icon={<FiGithub size={32} />}
               />
             </li>
             <li>
               <ContactIcon
                 label="LinkedIn"
-                link="https://www.linkedin.com/in/bohdan-h-47a24b319/"
+                link={SOCIAL_LINKS.linkedin}
                 icon={<FiLinkedin size={32} />}
               />
             </li>
@@ -156,9 +148,8 @@ const HeroSection: React.FC = () => {
         <chakra.h2
           margin="auto"
           width="70%"
-          fontFamily="var(--font-lora)"
           fontWeight="medium"
-          color={textColor}
+          color="page.fg"
         >
           {t.factsAboutMe}
         </chakra.h2>
@@ -175,7 +166,7 @@ const HeroSection: React.FC = () => {
       <Box>
         {/* Decorative "</>" mark. The old hand-made SVG showed the same shape in the top half of a
             24px box, hence the margin tweaks that keep it exactly where it was. */}
-        <Icon as={FiCode} aria-hidden="true" boxSize={6} mt="26px" color={iconColor} />
+        <Icon as={FiCode} aria-hidden="true" boxSize={6} mt="26px" color="card.bg" />
       </Box>
 
       <Footer />

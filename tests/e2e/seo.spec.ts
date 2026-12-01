@@ -132,3 +132,19 @@ test.describe('security headers', () => {
     });
   }
 });
+
+test.describe('console', () => {
+  for (const path of ['/', '/arts', '/arts?track=1']) {
+    test(`no console errors on ${path}`, async ({ page }) => {
+      await mockSoundCloud(page);
+      const errors: string[] = [];
+      page.on('console', msg => {
+        if (msg.type() === 'error') errors.push(msg.text());
+      });
+      page.on('pageerror', err => errors.push(err.message));
+      await page.goto(path);
+      await page.waitForTimeout(800);
+      expect(errors).toEqual([]);
+    });
+  }
+});
