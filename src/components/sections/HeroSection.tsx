@@ -6,29 +6,33 @@ import {
   Icon,
   SimpleGrid,
   Stack,
-  useColorModeValue,
 } from '@chakra-ui/react';
-import { FiGithub, FiMail } from 'react-icons/fi';
+import { FiCode, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 import { FaTelegram } from 'react-icons/fa';
 import Footer from '@/components/layout/Footer';
 import ProfileSection from '@/components/sections/ProfileSection';
 import InfoCard from '@/components/sections/InfoCard';
+import QuickFactsCard from '@/components/sections/QuickFactsCard';
 import ContactIcon from '@/components/ui/ContactIcon';
 import ThemeToggleButton from '@/components/ui/ThemeToggleButton';
 import LanguageToggleButton from '@/components/ui/LanguageToggleButton';
 import LinksMenuButton from '@/components/ui/LinksMenuButton';
 import YouTubeButton from '@/components/ui/YouTubeButton';
 import { MY_PROJECTS } from '@/data/myInformation';
+import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/lib/site';
 import type { InfoItem } from '@/data/myInformation';
 import { useLanguage } from '@/context/LanguageContext';
 import translations from '@/data/translations'
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState, useEffect } from 'react';
+import profilePhoto from '../../../public/Photo.jpg';
 
 const NAMES = ['Bohdan Harabadzhyu', 'Bogdan Garabagiu'];
 
 const HeroSection: React.FC = () => {
   const [nameIndex, setNameIndex] = useState(0);
+  // With "reduce motion" on, the name still alternates, but swaps without the blur fade
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -40,18 +44,11 @@ const HeroSection: React.FC = () => {
   const { language } = useLanguage();
   const t = translations[language];
 
-  const textColor = useColorModeValue('#202023', '#f7fafc');
-  const iconColor = useColorModeValue('#1363d2', '#68217a');
-  const gradientBackground = useColorModeValue(
-    'linear(to-r, #ebf3fc, #d1e7f8)',
-    'linear(to-r, #202023, #2c2c2e)',
-  );
-
   const infoItems: InfoItem[] = [
-    { index: 1, title: t.infoTitles.aboutMe, content: t.infoContent.aboutMe, logo: './smile.svg' },
-    { index: 2, title: t.infoTitles.education, content: t.infoContent.education, logo: './book.svg' },
-    { index: 3, title: t.infoTitles.skills, content: t.infoContent.skills, logo: './cpu.svg' },
-    { index: 4, title: t.infoTitles.personalProjects, content: MY_PROJECTS, logo: './terminal.svg' },
+    { index: 1, title: t.infoTitles.aboutMe, content: t.infoContent.aboutMe, logo: '/smile.svg' },
+    { index: 2, title: t.infoTitles.education, content: t.infoContent.education, logo: '/book.svg' },
+    { index: 3, title: t.infoTitles.skills, content: t.infoContent.skills, logo: '/cpu.svg' },
+    { index: 4, title: t.infoTitles.personalProjects, content: MY_PROJECTS, logo: '/terminal.svg' },
   ];
 
   return (
@@ -61,7 +58,7 @@ const HeroSection: React.FC = () => {
       justifyContent="center"
       direction="column"
       width="full"
-      bgGradient={gradientBackground}
+      bgGradient="linear(to-r, page.bg, page.bgEnd)"
       minH="100vh"
       p={5}
     >
@@ -75,71 +72,90 @@ const HeroSection: React.FC = () => {
       </Box>
 
       <Box width={{ base: 'full', sm: 'lg', lg: 'xl' }} margin="auto">
-        <ProfileSection profileSrc="./Photo.jpg" />
+        <ProfileSection photo={profilePhoto} />
 
-        <chakra.h3
-          fontFamily="var(--font-lora)"
+        {/* The page's only h1: the name (alternating spellings) and the role */}
+        <chakra.h1
           fontWeight="bold"
           fontSize={25}
-          color={textColor}
+          color="page.fg"
           textAlign="center"
         >
           <AnimatePresence mode="wait">
             <motion.span
               key={nameIndex}
-              initial={{ opacity: 0, filter: 'blur(8px)' }}
+              initial={reduceMotion ? false : { opacity: 0, filter: 'blur(8px)' }}
               animate={{ opacity: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, filter: 'blur(8px)' }}
-              transition={{ duration: 0.5 }}
+              exit={reduceMotion ? undefined : { opacity: 0, filter: 'blur(8px)' }}
+              transition={{ duration: reduceMotion ? 0 : 0.5 }}
               style={{ display: 'inline-flex', alignItems: 'center' }}
             >
               {NAMES[nameIndex]}
             </motion.span>
           </AnimatePresence>
           {' | '}{t.heroSubtitle}
-        </chakra.h3>
+        </chakra.h1>
 
-        <chakra.h1 py={6} fontSize={22} fontFamily="var(--font-lora)" fontWeight={600} color={textColor}>
-          {t.reachMe}
+        <Box py={6}>
+          <chakra.h2 fontSize={22} fontWeight={600} color="page.fg">
+            {t.reachMe}
+          </chakra.h2>
+          {/* Contacts are a list of links, kept outside the heading (a heading may only hold text) */}
           <Stack
-            aria-label="Contact information"
+            as="ul"
+            aria-label={t.ui.contacts}
+            listStyleType="none"
+            m={0}
+            p={0}
             alignItems="center"
             mt={2}
             spacing={2}
-            textAlign="center"
-            pt={0}
             justifyContent="center"
             direction="row"
             width="full"
           >
-            <ContactIcon
-              label="Email"
-              link="mailto:bohdan_harabadzhyu@outlook.com"
-              icon={<FiMail size={32} />}
-            />
-            <ContactIcon
-              label="Telegram"
-              link="https://t.me/TheMysteriousStranger90"
-              icon={<FaTelegram size={32} />}
-            />
-            <ContactIcon
-              label="GitHub"
-              link="https://github.com/TheMysteriousStranger90"
-              icon={<FiGithub size={32} />}
-            />
+            <li>
+              <ContactIcon
+                label="Email"
+                link={`mailto:${CONTACT_EMAIL}`}
+                icon={<FiMail size={32} />}
+              />
+            </li>
+            <li>
+              <ContactIcon
+                label="Telegram"
+                link={SOCIAL_LINKS.telegram}
+                icon={<FaTelegram size={32} />}
+              />
+            </li>
+            <li>
+              <ContactIcon
+                label="GitHub"
+                link={SOCIAL_LINKS.github}
+                icon={<FiGithub size={32} />}
+              />
+            </li>
+            <li>
+              <ContactIcon
+                label="LinkedIn"
+                link={SOCIAL_LINKS.linkedin}
+                icon={<FiLinkedin size={32} />}
+              />
+            </li>
           </Stack>
-        </chakra.h1>
+        </Box>
 
         <chakra.h2
           margin="auto"
           width="70%"
-          fontFamily="var(--font-lora)"
           fontWeight="medium"
-          color={textColor}
+          color="page.fg"
         >
           {t.factsAboutMe}
         </chakra.h2>
       </Box>
+
+      <QuickFactsCard />
 
       <SimpleGrid columns={{ base: 1, xl: 2 }} spacing="20" mt={16} mx="auto">
         {infoItems.map((cardInfo) => (
@@ -148,22 +164,9 @@ const HeroSection: React.FC = () => {
       </SimpleGrid>
 
       <Box>
-        <Icon viewBox="0 12 40 35" mt={8} boxSize={6} color={iconColor}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke={iconColor}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-          </svg>
-        </Icon>
+        {/* Decorative "</>" mark. The old hand-made SVG showed the same shape in the top half of a
+            24px box, hence the margin tweaks that keep it exactly where it was. */}
+        <Icon as={FiCode} aria-hidden="true" boxSize={6} mt="26px" color="card.bg" />
       </Box>
 
       <Footer />

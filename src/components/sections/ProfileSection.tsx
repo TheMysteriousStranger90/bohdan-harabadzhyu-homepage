@@ -1,39 +1,40 @@
 import React from 'react';
-import { Box, Flex, Image, useColorModeValue } from '@chakra-ui/react';
+import { Box, Flex } from '@chakra-ui/react';
+import type { StaticImageData } from 'next/image';
 import NextLink from 'next/link';
 import SubSection from '@/components/layout/SubSection';
+import ChakraNextImage from '@/components/ui/ChakraNextImage';
+import { useLanguage } from '@/context/LanguageContext';
+import translations from '@/data/translations';
 
 interface ProfileSectionProps {
-  profileSrc: string;
+  /** Statically imported, so next/image knows its size and serves a resized AVIF/WebP. */
+  photo: StaticImageData;
 }
 
-const ProfileSection: React.FC<ProfileSectionProps> = ({ profileSrc }) => {
-  const borderColor = useColorModeValue('#0d47a1', '#222224');
-  const boxShadow = useColorModeValue(
-    '0 4px 6px rgba(0, 0, 0, 0.1)',
-    '0 4px 6px rgba(0, 0, 0, 0.6)',
-  );
-  const borderStyle = '0.5px solid ' + borderColor;
+const ProfileSection: React.FC<ProfileSectionProps> = ({ photo }) => {
+  const { language } = useLanguage();
+  const t = translations[language];
 
   return (
     <SubSection id="profile">
       <Flex align="center" justify="center" wrap="wrap" pt={2}>
-        <Box
-          display="block"
-          minW={{ base: '210px', sm: '210px', md: '0 0 0 50px' }}
-          h="100%"
-          px={{ base: 2, sm: 2 }}
-          py={2}
-        >
+        <Box display="block" minW="210px" h="100%" px={2} py={2}>
           <NextLink href="/arts">
-            <Image
+            {/* Keeps the photo's own proportions: the oval shape is intended */}
+            <ChakraNextImage
               w="100%"
               maxW="225px"
-              src={profileSrc}
+              h="auto"
+              src={photo}
+              sizes="225px"
+              priority
               borderRadius="full"
-              alt="Bohdan Harabadzhyu photo"
-              border={borderStyle}
-              boxShadow={boxShadow}
+              // The photo is the only content of the link, so its alt names the destination
+              alt={t.ui.profilePhotoLink}
+              border="0.5px solid"
+              borderColor="photo.border"
+              boxShadow="photo"
               transition="transform 0.2s, box-shadow 0.2s"
               cursor="pointer"
               _hover={{

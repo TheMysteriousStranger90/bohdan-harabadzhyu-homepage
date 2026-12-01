@@ -1,5 +1,5 @@
 import React from 'react';
-import {Box, chakra, Flex, useColorModeValue} from '@chakra-ui/react';
+import {Box, chakra, Flex} from '@chakra-ui/react';
 import {useLanguage} from '@/context/LanguageContext';
 import translations from '@/data/translations';
 import type {Poem} from './ArtsSidebar';
@@ -13,11 +13,6 @@ const SECTION_HEADING_RE = /^(I{1,3}V?|VI{0,3}|IX|X{0,3})\./;
 const PoemDisplay: React.FC<PoemDisplayProps> = ({poem}) => {
   const {language} = useLanguage();
   const t = translations[language];
-
-  // Exact same values as InfoCard
-  const backgroundColor = useColorModeValue('#1363d2', '#68217a');
-  const textColor = useColorModeValue('#202023', '#f7fafc');
-  const linkHoverColor = useColorModeValue('#f7fafc', '#202023');
 
   return (
     <Flex
@@ -34,16 +29,15 @@ const PoemDisplay: React.FC<PoemDisplayProps> = ({poem}) => {
         w="full"
         rounded="xs"
         p={{base: 5, md: 10}}
-        bg={backgroundColor}
+        bg="card.bg"
         transition="transform 0.2s, box-shadow 0.2s"
         _hover={{transform: 'translateY(-4px)', boxShadow: '2xl'}}
         textAlign="center"
       >
         <chakra.p
-          fontFamily="var(--font-lora)"
           fontWeight="bold"
           fontSize={{base: 18, md: 22}}
-          color={textColor}
+          color="card.fg"
           mb={6}
         >
           {poem.title}
@@ -60,10 +54,9 @@ const PoemDisplay: React.FC<PoemDisplayProps> = ({poem}) => {
               {hasHeading ? (
                 <>
                   <chakra.p
-                    fontFamily="var(--font-lora)"
                     fontWeight="bold"
                     fontSize={{ base: 'sm', md: 'md' }}
-                    color={textColor}
+                    color="card.fg"
                     mb={2}
                     letterSpacing="wide"
                     opacity={0.75}
@@ -71,9 +64,8 @@ const PoemDisplay: React.FC<PoemDisplayProps> = ({poem}) => {
                     {firstLine}
                   </chakra.p>
                   <chakra.p
-                    fontFamily="var(--font-lora)"
                     fontSize={{ base: '15px', md: '18px' }}
-                    color={textColor}
+                    color="card.fg"
                     whiteSpace="pre-line"
                     lineHeight="tall"
                   >
@@ -82,9 +74,8 @@ const PoemDisplay: React.FC<PoemDisplayProps> = ({poem}) => {
                 </>
               ) : (
                 <chakra.p
-                  fontFamily="var(--font-lora)"
                   fontSize={{ base: '15px', md: '18px' }}
-                  color={textColor}
+                  color="card.fg"
                   whiteSpace="pre-line"
                   lineHeight="tall"
                 >
@@ -96,12 +87,12 @@ const PoemDisplay: React.FC<PoemDisplayProps> = ({poem}) => {
         })}
 
         {/* Link to original — same style as project links in InfoCard */}
-        <chakra.p fontFamily="var(--font-lora)" fontSize="14px" color={textColor} mt={8} opacity={0.7}>
+        <chakra.p fontSize="14px" color="card.fg" mt={8} opacity={0.7}>
           <chakra.a
             href={poem.url}
             target="_blank"
             rel="noopener noreferrer"
-            _hover={{color: linkHoverColor}}
+            _hover={{color: 'card.linkHover'}}
           >
             {t.arts.readOn} ↗
           </chakra.a>

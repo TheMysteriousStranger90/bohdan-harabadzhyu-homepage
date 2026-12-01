@@ -51,6 +51,13 @@ const nextConfig = (phase) => {
     reactStrictMode: true,
     env: {
       NEXT_PUBLIC_SITE_URL: resolveSiteUrl(process.env, { allowLocalhost: isDev }),
+      // Inlined into both the server and the client bundle, so the prerendered footer and the
+      // first client render agree; Footer then switches to the visitor's current year.
+      NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()),
+      // Vercel sets VERCEL=1 during its builds. Analytics / Speed Insights load their scripts from
+      // /_vercel/*, which only exists on Vercel, so they are rendered only in Vercel builds
+      // (a local `next start` would otherwise log 404 + MIME-type errors on every page).
+      NEXT_PUBLIC_ON_VERCEL: process.env.VERCEL === '1' ? 'true' : '',
     },
     async headers() {
       return [{ source: '/:path*', headers: securityHeaders }];

@@ -9,7 +9,7 @@ Built with [Next.js](https://nextjs.org/) (Pages Router), React 18, TypeScript a
 
 ## Getting started
 
-Requires Node.js 22+.
+Requires Node.js 22.18+ (the unit tests use Node's built-in TypeScript type stripping).
 
 ```bash
 npm install
@@ -24,7 +24,8 @@ npm run dev        # http://localhost:3000
 | `npm run build` | Production build (regenerates `robots.txt` / `sitemap.xml` first) |
 | `npm start` | Serve the production build |
 | `npm run lint` / `lint:fix` | ESLint 9 (flat config in `eslint.config.mjs`) |
-| `npm run type-check` | `tsc` for the app and for the e2e tests |
+| `npm run type-check` | `tsc` for the app and for the tests |
+| `npm run test:unit` | Unit tests for the pure helpers (`node:test`, no extra dependencies) |
 | `npm run test:e2e` | Playwright + axe smoke tests (needs a production build, see below) |
 
 ## Environment variables
@@ -39,13 +40,13 @@ All optional.
 
 ## SEO and identity
 
-`src/lib/site.ts` is the single source of truth: both spellings of the name, job title and the
-official profile links (`sameAs`). `src/components/seo/HomeSeo.tsx` renders the title, description,
+`src/lib/site.ts` is the single source of truth: both spellings of the name, job title, the contact
+email and the official profile links (`SOCIAL_LINKS`). The page links and the JSON-LD `sameAs` are built from it. `src/components/seo/HomeSeo.tsx` renders the title, description,
 canonical, Open Graph / Twitter tags and the schema.org JSON-LD (`Person` + `WebSite`).
 `scripts/generate-seo-files.mjs` writes `public/robots.txt` and `public/sitemap.xml` (generated, git-ignored).
 The share image is `public/og-image.jpg` (1200×630).
 
-When you add an official profile (LinkedIn, Microsoft Store developer page, …) put it in `PERSON_SAME_AS`.
+When you add an official profile (Microsoft Store developer page, …) put it in `SOCIAL_LINKS`.
 
 ## Content Security Policy
 
@@ -60,11 +61,14 @@ Chakra/emotion; moving to nonces would require the App Router.)
 ## Tests
 
 ```bash
+npm run test:unit                   # fast, no build needed
 npx playwright install chromium     # once
 npm run build && npm run test:e2e   # starts `npm start` on port 3100 automatically
 ```
 
-The suite (`tests/e2e`) covers the homepage, `/arts` navigation (deep links, keyboard, mobile drawer,
+Unit tests (`tests/unit`) cover `resolveSiteUrl`, `absoluteUrl`, `serializeJsonLd` and the `/arts` query parsing.
+
+The e2e suite (`tests/e2e`) covers the homepage, the 404 page, `/arts` navigation (deep links, keyboard, mobile drawer,
 seek-slider keys), SEO metadata, security headers / CSP violations, and axe accessibility scans in the
 dark and light themes. The SoundCloud widget is mocked, so tests need no network.
 Set `NEXT_PUBLIC_SITE_URL` for the build to test the absolute-URL branch (CI does this).
@@ -80,8 +84,9 @@ Accessibility issues that are already known are listed in `tests/e2e/helpers.ts`
 
 ## CI
 
-`.github/workflows/ci.yml` runs lint, type-check, build and the Playwright suite on every push / PR,
-plus a weekly `npm audit` of production dependencies. Dependabot (`.github/dependabot.yml`) opens one
+`.github/workflows/ci.yml` runs lint, type-check, unit tests, build and the Playwright suite on pushes to
+`main` and `develop`, on pull requests to `main`, weekly and on demand, plus an `npm audit` of production
+dependencies. Playwright browsers are cached per Playwright version. Dependabot (`.github/dependabot.yml`) opens one
 grouped PR per week for minor/patch updates.
 
 ## Author

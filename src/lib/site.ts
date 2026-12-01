@@ -18,16 +18,28 @@ export const PERSON_NAME = 'Bohdan Harabadzhyu';
 export const PERSON_ALTERNATE_NAMES = ['Bogdan Garabagiu'] as const;
 export const PERSON_JOB_TITLE = 'Full-Stack .NET Developer';
 
-/** Official profiles — the same ones linked from the page. Used for schema.org `sameAs`. */
-export const PERSON_SAME_AS = [
-  'https://github.com/TheMysteriousStranger90',
-  'https://www.youtube.com/@TheMysteriousStranger90',
-  'https://t.me/TheMysteriousStranger90',
-  'https://dev.to/themysteriousstranger90',
-  'https://medium.com/@bohdan.harabadzhyu',
-  'https://habr.com/ru/users/TheMysteriousStranger90/',
-  'https://soundcloud.com/the_mysterious_stranger90',
-] as const;
+export const CONTACT_EMAIL = 'bohdan_harabadzhyu@outlook.com';
+
+/**
+ * Official profiles. The page links to these (contacts, header buttons, articles menu) and
+ * schema.org `sameAs` is built from the same list, so a profile is added or changed in one place.
+ */
+export const SOCIAL_LINKS = {
+  github: 'https://github.com/TheMysteriousStranger90',
+  linkedin: 'https://www.linkedin.com/in/bohdan-h-47a24b319/',
+  youtube: 'https://www.youtube.com/@TheMysteriousStranger90',
+  telegram: 'https://t.me/TheMysteriousStranger90',
+  devto: 'https://dev.to/themysteriousstranger90',
+  medium: 'https://medium.com/@bohdan.harabadzhyu',
+  habr: 'https://habr.com/ru/users/TheMysteriousStranger90/',
+  soundcloud: 'https://soundcloud.com/the_mysterious_stranger90',
+} as const;
+
+/** The articles list on Habr (the menu links here rather than to the profile page). */
+export const HABR_ARTICLES_URL = `${SOCIAL_LINKS.habr}articles/`;
+
+/** schema.org `sameAs`: every official profile. */
+export const PERSON_SAME_AS = Object.values(SOCIAL_LINKS);
 
 export const PERSON_KNOWS_ABOUT = [
   'C#',
@@ -49,9 +61,12 @@ export const PERSON_ALUMNI_OF = [
 
 export const OG_IMAGE = { path: '/og-image.jpg', width: 1200, height: 630 } as const;
 
-/** Absolute URL for a site path, or undefined when the site origin is unknown. */
-export const absoluteUrl = (path = '/'): string | undefined =>
-  SITE_URL ? `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}` : undefined;
+/**
+ * Absolute URL for a site path, or undefined when the site origin is unknown.
+ * `origin` defaults to the build-time SITE_URL (a parameter so the function can be unit-tested).
+ */
+export const absoluteUrl = (path = '/', origin: string = SITE_URL): string | undefined =>
+  origin ? `${origin}${path.startsWith('/') ? path : `/${path}`}` : undefined;
 
 /** schema.org graph: a WebSite and the Person it belongs to. */
 export const buildJsonLd = () => {

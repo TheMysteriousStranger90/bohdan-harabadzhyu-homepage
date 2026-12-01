@@ -1,12 +1,8 @@
 import React from 'react';
-import { Avatar, chakra, Flex, useColorModeValue } from '@chakra-ui/react';
+import { chakra, Flex, Image } from '@chakra-ui/react';
 import type { InfoItem, Project } from '@/data/myInformation';
 
 const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
-  const backgroundColor = useColorModeValue('#1363d2', '#68217a');
-  const textColor = useColorModeValue('#202023', '#f7fafc');
-  const linkHoverColor = useColorModeValue('#f7fafc', '#202023');
-  const iconFilter = useColorModeValue('none', 'invert(1)');
 
   return (
     <Flex
@@ -18,27 +14,31 @@ const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
       p={10}
       justifyContent="space-between"
       position="relative"
-      bg={backgroundColor}
+      bg="card.bg"
       transition="transform 0.2s"
       _hover={{ transform: 'scale(1.05)' }}
     >
       <Flex direction="column" textAlign="left" justifyContent="flex-start" gap={4} flex="1">
-        <chakra.p fontFamily="var(--font-lora)" fontWeight="bold" fontSize={22} color={textColor}>
+        <chakra.p fontWeight="bold" fontSize={22} color="card.fg">
           {title}
         </chakra.p>
 
         {Array.isArray(content) ? (
           <chakra.p
-            fontFamily="var(--font-lora)"
-            fontWeight="large"
+            fontWeight="normal"
             fontSize="20px"
-            color={textColor}
+            color="card.fg"
             maxHeight="160px"
             overflowY="auto"
-            css={{
-              '&::-webkit-scrollbar': { width: '0px', height: '0px' },
+            pr={3}
+            // A thin, visible scrollbar: the list is longer than the box, and a hidden scrollbar
+            // gives no hint that there is more to see.
+            sx={{
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'var(--chakra-colors-card-scroll) transparent',
+              '&::-webkit-scrollbar': { width: '6px' },
               '&::-webkit-scrollbar-track': { background: 'transparent' },
-              '&::-webkit-scrollbar-thumb': { background: 'transparent' },
+              '&::-webkit-scrollbar-thumb': { background: 'card.scroll', borderRadius: '3px' },
             }}
           >
             {(content as Project[]).map((project, idx) => (
@@ -47,7 +47,7 @@ const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
                   href={project.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  _hover={{ color: linkHoverColor }}
+                  _hover={{ color: 'card.linkHover' }}
                 >
                   {project.name}
                 </chakra.a>
@@ -56,19 +56,24 @@ const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
             ))}
           </chakra.p>
         ) : (
-          <chakra.p fontFamily="var(--font-lora)" fontWeight="large" fontSize="20px" color={textColor}>
+          <chakra.p fontWeight="normal" fontSize="20px" color="card.fg">
             {content}
           </chakra.p>
         )}
       </Flex>
 
-      <Avatar
+      {/* Decorative icon (the card title says what it is about) */}
+      <Image
         src={logo}
-        height="120px"
-        width="120px"
-        alignSelf={{ base: 'center', md: 'center' }}
+        alt=""
+        boxSize="120px"
+        borderRadius="full"
+        objectFit="cover"
+        flexShrink={0}
+        alignSelf="center"
         m={{ base: '20px 0 0 0', md: '0 0 0 50px' }}
-        sx={{ filter: iconFilter }}
+        // the black line icons turn white on the dark-theme cards
+        sx={{ filter: 'none', _dark: { filter: 'invert(1)' } }}
       />
     </Flex>
   );

@@ -8,6 +8,10 @@
  *
  * Returning '' makes the SEO code omit canonical / og:url / sitemap entries
  * instead of publishing a wrong host.
+ *
+ * @param {Record<string, string | undefined>} [env]
+ * @param {{ allowLocalhost?: boolean }} [options]
+ * @returns {string}
  */
 export function resolveSiteUrl(env = process.env, { allowLocalhost = false } = {}) {
   const explicit = env.NEXT_PUBLIC_SITE_URL?.trim();

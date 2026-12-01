@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit && tsc --noEmit -p tests/tsconfig.json",
+    "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/unit/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
@@ -38,12 +39,11 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
-    "playwright-core": "~1.63.0",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.72.1"
   },
   "engines": {
-    "node": ">=22.x"
+    "node": ">=22.18"
   },
   "overrides": {
     "js-yaml": "^4.3.2",

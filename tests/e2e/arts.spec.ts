@@ -114,6 +114,20 @@ test.describe('/arts navigation', () => {
     await expect(page.getByRole('slider', { name: 'Seek' })).toBeVisible();
   });
 
+  test('mobile: drawer still navigates and closes with "reduce motion" on', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/arts');
+    await page.getByRole('button', { name: 'Open poems list' }).click();
+
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('link', { name: poem3.title, exact: true }).click();
+
+    await expect(page).toHaveURL(new RegExp(`/arts\\?poem=${poem3.id}$`));
+    await expect(drawer).toBeHidden();
+  });
+
   test('mobile: drawer keeps opening after repeated track/poem selections', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/arts');
@@ -244,4 +258,16 @@ test.describe('/arts accessibility', () => {
       await expectNoSeriousA11yViolations(page, theme);
     });
   }
+});
+
+test.describe('player fallback', () => {
+  test('shows a message instead of an endless spinner when the SoundCloud API fails', async ({ page }) => {
+    // Registered after mockSoundCloud, so it takes precedence for api.js
+    await page.route('https://w.soundcloud.com/player/api.js', route => route.abort());
+    await page.goto(`/arts?track=${track2.id}`);
+
+    await expect(page.getByRole('status')).toContainText('The player could not be loaded');
+    await expect(page.getByRole('button', { name: 'Play' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Listen on SoundCloud/ })).toHaveAttribute('href', track2.url);
+  });
 });
