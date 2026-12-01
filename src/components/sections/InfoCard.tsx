@@ -1,5 +1,5 @@
 import React from 'react';
-import { Avatar, chakra, Flex, useColorModeValue } from '@chakra-ui/react';
+import { chakra, Flex, Image, useColorModeValue } from '@chakra-ui/react';
 import type { InfoItem, Project } from '@/data/myInformation';
 
 const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
@@ -7,6 +7,7 @@ const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
   const textColor = useColorModeValue('#202023', '#f7fafc');
   const linkHoverColor = useColorModeValue('#f7fafc', '#202023');
   const iconFilter = useColorModeValue('none', 'invert(1)');
+  const scrollThumb = useColorModeValue('rgba(32, 32, 35, 0.45)', 'rgba(247, 250, 252, 0.45)');
 
   return (
     <Flex
@@ -35,10 +36,15 @@ const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
             color={textColor}
             maxHeight="160px"
             overflowY="auto"
-            css={{
-              '&::-webkit-scrollbar': { width: '0px', height: '0px' },
+            pr={3}
+            // A thin, visible scrollbar: the list is longer than the box, and a hidden scrollbar
+            // gives no hint that there is more to see.
+            sx={{
+              scrollbarWidth: 'thin',
+              scrollbarColor: `${scrollThumb} transparent`,
+              '&::-webkit-scrollbar': { width: '6px' },
               '&::-webkit-scrollbar-track': { background: 'transparent' },
-              '&::-webkit-scrollbar-thumb': { background: 'transparent' },
+              '&::-webkit-scrollbar-thumb': { background: scrollThumb, borderRadius: '3px' },
             }}
           >
             {(content as Project[]).map((project, idx) => (
@@ -62,11 +68,15 @@ const InfoCard: React.FC<InfoItem> = ({ title, content, logo }) => {
         )}
       </Flex>
 
-      <Avatar
+      {/* Decorative icon (the card title says what it is about) */}
+      <Image
         src={logo}
-        height="120px"
-        width="120px"
-        alignSelf={{ base: 'center', md: 'center' }}
+        alt=""
+        boxSize="120px"
+        borderRadius="full"
+        objectFit="cover"
+        flexShrink={0}
+        alignSelf="center"
         m={{ base: '20px 0 0 0', md: '0 0 0 50px' }}
         sx={{ filter: iconFilter }}
       />

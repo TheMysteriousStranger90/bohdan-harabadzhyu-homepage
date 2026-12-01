@@ -14,6 +14,8 @@ import { useCallback, useRef, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { lora } from '@/lib/fonts';
+import { useLanguage } from '@/context/LanguageContext';
+import translations from '@/data/translations';
 
 /** `?poem=3` / `?track=2` → 3 / 2. Anything that is not a positive integer → null. */
 const parseId = (value: string | string[] | undefined): number | null => {
@@ -27,6 +29,8 @@ const ArtsPage: NextPage = () => {
   const poems: Poem[] = poemsData.poems;
   const tracks: Track[] = tracksData.tracks;
   const router = useRouter();
+  const { language } = useLanguage();
+  const t = translations[language];
 
   // The URL is the single source of truth for the selection, so every poem/track has a
   // shareable link: /arts?poem=3 or /arts?track=2. (On the statically prerendered page
@@ -99,7 +103,7 @@ const ArtsPage: NextPage = () => {
           flexShrink={0}
         >
           <IconButton
-            aria-label="Open poems list"
+            aria-label={t.arts.openList}
             icon={<FiMenu size={20} />}
             onClick={onOpen}
             variant="ghost"

@@ -67,10 +67,11 @@ const formatTime = (ms: number) => {
   return `${m}:${s.toString().padStart(2, '0')}`;
 };
 
-// Inline /public/soundcloud.svg (simple-icons) so it inherits text color
+// SoundCloud logo (simple-icons), inlined so it inherits the text color
 const SoundCloudIcon: React.FC<{size?: number}> = ({size = 16}) => (
   <chakra.svg
-    role="img"
+    aria-hidden="true"
+    focusable="false"
     viewBox="0 0 24 24"
     xmlns="http://www.w3.org/2000/svg"
     w={`${size}px`}
@@ -383,7 +384,7 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
             ) : (
               <Flex align="center" gap={4}>
                 <IconButton
-                  aria-label={playing ? 'Pause' : 'Play'}
+                  aria-label={playing ? t.arts.pause : t.arts.play}
                   icon={
                     ready && !switchingTrack
                       ? playing
@@ -422,13 +423,13 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
                     onKeyDown={handleKeyDown}
                     role="slider"
                     tabIndex={seekable ? 0 : -1}
-                    aria-label="Seek"
+                    aria-label={t.arts.seek}
                     aria-disabled={!seekable}
                     aria-orientation="horizontal"
                     aria-valuemin={0}
                     aria-valuemax={Math.round(duration / 1000)}
                     aria-valuenow={Math.round(position / 1000)}
-                    aria-valuetext={`${formatTime(position)} of ${duration ? formatTime(duration) : '–:––'}`}
+                    aria-valuetext={`${formatTime(position)} ${t.arts.timeOf} ${duration ? formatTime(duration) : '–:––'}`}
                     _focusVisible={{outline: '2px solid', outlineColor: barFillBg, outlineOffset: '4px'}}
                   >
                     <Box

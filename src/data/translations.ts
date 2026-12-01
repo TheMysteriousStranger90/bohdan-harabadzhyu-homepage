@@ -3,6 +3,16 @@ export type Language = 'en' | 'ru';
 const translations = {
   en: {
     heroSubtitle: 'Full-Stack .NET Developer',
+    // Accessible names. A label for a control with visible text starts with that text
+    // (WCAG 2.5.3 "label in name"): the language button shows "RU".
+    ui: {
+      switchLanguage: 'RU — switch to Russian',
+      toggleTheme: 'Toggle theme',
+      articlesMenu: 'Articles',
+      youtube: 'YouTube channel',
+      contacts: 'Contact information',
+      profilePhotoLink: 'Bohdan Harabadzhyu — poems and music',
+    },
     reachMe: 'How to reach me ...',
     factsAboutMe: '...a few facts about me...',
     quickFacts: {
@@ -29,15 +39,28 @@ const translations = {
     arts: {
       poems: 'POEMS',
       music: 'MUSIC',
-      musicComingSoon: 'The music section is currently under development',
       backToMain: 'Back to main page',
       readOn: 'Read on poeziya.ru',
       listenOn: 'Listen on SoundCloud',
       playerUnavailable: 'The player could not be loaded. You can still listen on SoundCloud.',
+      navLabel: 'Poems and music',
+      openList: 'Open poems list',
+      play: 'Play',
+      pause: 'Pause',
+      seek: 'Seek',
+      timeOf: 'of',
     },
   },
   ru: {
     heroSubtitle: 'Full-Stack .NET Developer',
+    ui: {
+      switchLanguage: 'EN — переключить на английский',
+      toggleTheme: 'Сменить тему',
+      articlesMenu: 'Статьи',
+      youtube: 'YouTube-канал',
+      contacts: 'Контакты',
+      profilePhotoLink: 'Bohdan Harabadzhyu — стихи и музыка',
+    },
     reachMe: 'Как связаться со мной ...',
     factsAboutMe: '...несколько фактов обо мне...',
     quickFacts: {
@@ -64,11 +87,16 @@ const translations = {
     arts: {
       poems: 'СТИХИ',
       music: 'МУЗЫКА',
-      musicComingSoon: 'Раздел с музыкой находится в разработке',
       backToMain: 'Вернуться на главную',
       readOn: 'Читать на poeziya.ru',
       listenOn: 'Слушать на SoundCloud',
       playerUnavailable: 'Не удалось загрузить плеер. Трек можно послушать на SoundCloud.',
+      navLabel: 'Стихи и музыка',
+      openList: 'Открыть список стихов',
+      play: 'Воспроизвести',
+      pause: 'Пауза',
+      seek: 'Перемотка',
+      timeOf: 'из',
     },
   },
 } as const;

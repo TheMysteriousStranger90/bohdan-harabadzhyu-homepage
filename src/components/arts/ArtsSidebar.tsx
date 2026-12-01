@@ -3,7 +3,6 @@ import {
   Box,
   chakra,
   Collapse,
-  Image,
   Link,
   List,
   ListItem,
@@ -15,6 +14,8 @@ import { FiChevronUp, FiChevronDown, FiPenTool, FiMusic } from 'react-icons/fi';
 import type { IconType } from 'react-icons';
 import { useLanguage } from '@/context/LanguageContext';
 import translations from '@/data/translations';
+import ChakraNextImage from '@/components/ui/ChakraNextImage';
+import sidebarPhoto from '../../../public/Photo2.png';
 
 export interface Poem {
   id: number;
@@ -199,7 +200,11 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
   useEffect(() => {
     if (variant !== 'drawer' || !musicOpen) return;
     const id = window.setTimeout(() => {
-      musicSectionRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      musicSectionRef.current?.scrollIntoView({
+        block: 'nearest',
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      });
     }, 350);
     return () => window.clearTimeout(id);
   }, [musicOpen, variant]);
@@ -246,7 +251,7 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
   return (
     <Box
       as="nav"
-      aria-label="Arts"
+      aria-label={t.arts.navLabel}
       w={variant === 'drawer' ? 'full' : { base: '200px', md: '240px' }}
       h="full"
       flex={variant === 'drawer' ? '1 1 auto' : undefined}
@@ -269,9 +274,12 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
           w="fit-content"
           mx="auto"
         >
-          <Image
-            src="/Photo2.png"
-            alt="Bogdan Garabagiu"
+          {/* 1440×1080 source; next/image serves a ~160 px crop-ready version instead of the 2.3 MB PNG */}
+          <ChakraNextImage
+            src={sidebarPhoto}
+            width={160}
+            height={160}
+            alt={`Bohdan Harabadzhyu — ${t.arts.backToMain}`}
             borderRadius="full"
             w="160px"
             h="160px"

@@ -8,7 +8,7 @@ import {
   Stack,
   useColorModeValue,
 } from '@chakra-ui/react';
-import { FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
+import { FiCode, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 import { FaTelegram } from 'react-icons/fa';
 import Footer from '@/components/layout/Footer';
 import ProfileSection from '@/components/sections/ProfileSection';
@@ -23,13 +23,16 @@ import { MY_PROJECTS } from '@/data/myInformation';
 import type { InfoItem } from '@/data/myInformation';
 import { useLanguage } from '@/context/LanguageContext';
 import translations from '@/data/translations'
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState, useEffect } from 'react';
+import profilePhoto from '../../../public/Photo.jpg';
 
 const NAMES = ['Bohdan Harabadzhyu', 'Bogdan Garabagiu'];
 
 const HeroSection: React.FC = () => {
   const [nameIndex, setNameIndex] = useState(0);
+  // With "reduce motion" on, the name still alternates, but swaps without the blur fade
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -76,7 +79,7 @@ const HeroSection: React.FC = () => {
       </Box>
 
       <Box width={{ base: 'full', sm: 'lg', lg: 'xl' }} margin="auto">
-        <ProfileSection profileSrc="/Photo.jpg" />
+        <ProfileSection photo={profilePhoto} />
 
         {/* The page's only h1: the name (alternating spellings) and the role */}
         <chakra.h1
@@ -89,10 +92,10 @@ const HeroSection: React.FC = () => {
           <AnimatePresence mode="wait">
             <motion.span
               key={nameIndex}
-              initial={{ opacity: 0, filter: 'blur(8px)' }}
+              initial={reduceMotion ? false : { opacity: 0, filter: 'blur(8px)' }}
               animate={{ opacity: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, filter: 'blur(8px)' }}
-              transition={{ duration: 0.5 }}
+              exit={reduceMotion ? undefined : { opacity: 0, filter: 'blur(8px)' }}
+              transition={{ duration: reduceMotion ? 0 : 0.5 }}
               style={{ display: 'inline-flex', alignItems: 'center' }}
             >
               {NAMES[nameIndex]}
@@ -108,7 +111,7 @@ const HeroSection: React.FC = () => {
           {/* Contacts are a list of links, kept outside the heading (a heading may only hold text) */}
           <Stack
             as="ul"
-            aria-label="Contact information"
+            aria-label={t.ui.contacts}
             listStyleType="none"
             m={0}
             p={0}
@@ -170,22 +173,9 @@ const HeroSection: React.FC = () => {
       </SimpleGrid>
 
       <Box>
-        <Icon viewBox="0 12 40 35" mt={8} boxSize={6} color={iconColor}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke={iconColor}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-          </svg>
-        </Icon>
+        {/* Decorative "</>" mark. The old hand-made SVG showed the same shape in the top half of a
+            24px box, hence the margin tweaks that keep it exactly where it was. */}
+        <Icon as={FiCode} aria-hidden="true" boxSize={6} mt="26px" color={iconColor} />
       </Box>
 
       <Footer />

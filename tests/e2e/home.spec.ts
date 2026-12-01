@@ -1,5 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectNoSeriousA11yViolations, setTheme, type Theme } from './helpers';
+
+/** The language button is named after the language it switches to: "RU — …" / "EN — …". */
+const languageToggle = (page: Page) => page.getByRole('button', { name: /^(RU|EN) — / });
 
 test.describe('home page', () => {
   test('shows the name, role and contact links', async ({ page }) => {
@@ -27,7 +30,7 @@ test.describe('home page', () => {
     await expect(facts).toContainText('Italian — A1/A2');
     await expect(facts).not.toContainText(/time ?zone|UTC|relocat/i);
 
-    await page.getByRole('button', { name: 'Toggle language' }).click();
+    await languageToggle(page).click();
     const factsRu = page.getByRole('region', { name: 'КОРОТКО' });
     await expect(factsRu).toContainText('Русский — родной');
     await expect(factsRu).toContainText('Итальянский — A1/A2');
@@ -44,13 +47,21 @@ test.describe('home page', () => {
 
   test('language toggle switches between EN and RU', async ({ page }) => {
     await page.goto('/');
+    const html = page.locator('html');
     await expect(page.getByText('ABOUT ME', { exact: true })).toBeVisible();
+    await expect(html).toHaveAttribute('lang', 'en');
+    await expect(languageToggle(page)).toHaveText('RU');
 
-    await page.getByRole('button', { name: 'Toggle language' }).click();
+    await languageToggle(page).click();
     await expect(page.getByText('ОБО МНЕ', { exact: true })).toBeVisible();
+    await expect(html).toHaveAttribute('lang', 'ru');
+    await expect(languageToggle(page)).toHaveText('EN');
+    // accessible names follow the language too
+    await expect(page.getByRole('button', { name: 'Сменить тему' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Toggle language' }).click();
+    await languageToggle(page).click();
     await expect(page.getByText('ABOUT ME', { exact: true })).toBeVisible();
+    await expect(html).toHaveAttribute('lang', 'en');
   });
 
   test('theme toggle changes the color mode', async ({ page }) => {
@@ -65,7 +76,7 @@ test.describe('home page', () => {
 
   test('profile photo leads to /arts', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Bohdan Harabadzhyu photo' }).click();
+    await page.getByRole('link', { name: 'Bohdan Harabadzhyu — poems and music' }).click();
     await expect(page).toHaveURL(/\/arts$/);
   });
 

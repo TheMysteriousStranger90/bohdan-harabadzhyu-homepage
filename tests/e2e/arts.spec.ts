@@ -114,6 +114,20 @@ test.describe('/arts navigation', () => {
     await expect(page.getByRole('slider', { name: 'Seek' })).toBeVisible();
   });
 
+  test('mobile: drawer still navigates and closes with "reduce motion" on', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/arts');
+    await page.getByRole('button', { name: 'Open poems list' }).click();
+
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('link', { name: poem3.title, exact: true }).click();
+
+    await expect(page).toHaveURL(new RegExp(`/arts\\?poem=${poem3.id}$`));
+    await expect(drawer).toBeHidden();
+  });
+
   test('mobile: drawer keeps opening after repeated track/poem selections', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/arts');

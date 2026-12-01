@@ -57,14 +57,13 @@ export const collectCspViolations = async (page: Page) => {
  * axe rules that currently fail and are tracked as known issues (found by the first run of this
  * suite). Delete an entry once the underlying problem is fixed, so the test starts guarding it.
  */
-export const KNOWN_AXE_ISSUES = [
-  'label-content-name-mismatch', // "Toggle language" aria-label vs. visible "RU"/"EN" text
-  'svg-img-alt', // SoundCloud icon in TrackDisplay has role="img" but no accessible name
-];
+export const KNOWN_AXE_ISSUES: string[] = [];
 
 /** Additional known issues that only show up in the light theme. */
 export const KNOWN_AXE_ISSUES_LIGHT = [
-  'color-contrast', // #202023 text on the #1363d2 cards/buttons is ~2.9:1 (needs 4.5:1)
+  // #202023 text on the #1363d2 cards/buttons is ~2.9:1 (AA needs 4.5:1). Kept on purpose: the author
+  // prefers this palette, so the light theme is not checked for contrast.
+  'color-contrast',
 ];
 
 export type Theme = 'dark' | 'light';

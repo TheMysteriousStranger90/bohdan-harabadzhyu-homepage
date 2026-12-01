@@ -9,8 +9,12 @@ import {
   useColorModeValue,
 } from '@chakra-ui/react';
 import { FiBookOpen } from 'react-icons/fi';
+import { useLanguage } from '@/context/LanguageContext';
+import translations from '@/data/translations';
 
 const LinksMenuButton: React.FC = () => {
+  const { language } = useLanguage();
+  const t = translations[language];
   const buttonBackground = useColorModeValue('#1363d2', '#68217a');
   const buttonColor = useColorModeValue('#202023', '#f7fafc');
   const menuBackground = useColorModeValue('#ebf3fc', '#2c2c2e');
@@ -41,7 +45,7 @@ const LinksMenuButton: React.FC = () => {
     <Menu>
       <MenuButton
         as={IconButton}
-        aria-label="Links Menu"
+        aria-label={t.ui.articlesMenu}
         icon={<FiBookOpen size={20} />}
         color={buttonColor}
         backgroundColor={buttonBackground}
