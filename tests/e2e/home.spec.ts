@@ -104,10 +104,13 @@ test.describe('language preference', () => {
   test.describe('with a Russian browser', () => {
     test.use({ locale: 'ru-RU' });
 
-    test('starts in Russian', async ({ page }) => {
+    test('still starts in English (English is the default)', async ({ page }) => {
       await page.goto('/');
-      await expect(page.getByText('ОБО МНЕ', { exact: true })).toBeVisible();
-      await expect(languageToggle(page)).toHaveText('EN');
+      // The prerendered HTML is English anyway: wait for hydration, where a language would be applied
+      await page.waitForLoadState('networkidle');
+      await expect(page.getByText('ABOUT ME', { exact: true })).toBeVisible();
+      await expect(languageToggle(page)).toHaveText('RU');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     });
   });
 });

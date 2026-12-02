@@ -17,24 +17,24 @@ const LanguageContext = createContext<LanguageContextType>({
 
 const isLanguage = (value: unknown): value is Language => value === 'en' || value === 'ru';
 
-/** The visitor's saved choice, else their browser language (Russian → ru, anything else → en). */
-const detectLanguage = (): Language => {
+/** The visitor's saved choice, else English (the default, whatever the browser language is). */
+const savedLanguage = (): Language => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (isLanguage(saved)) return saved;
   } catch {
     /* storage unavailable (private mode, blocked cookies) */
   }
-  return navigator.language?.toLowerCase().startsWith('ru') ? 'ru' : 'en';
+  return 'en';
 };
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // The HTML is prerendered in English; the detected language is applied after hydration,
+  // The HTML is prerendered in English; a saved choice is applied after hydration,
   // so server and client render the same markup first.
   const [language, setLanguage] = useState<Language>('en');
 
   useEffect(() => {
-    setLanguage(detectLanguage());
+    setLanguage(savedLanguage());
   }, []);
 
   const toggleLanguage = useCallback(() => {
