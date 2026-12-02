@@ -221,11 +221,15 @@ const ArtsSidebar: React.FC<ArtsSidebarProps> = ({
           w="fit-content"
           mx="auto"
         >
-          {/* 1440×1080 source; next/image serves a ~160 px crop-ready version instead of the 2.3 MB PNG */}
+          {/* 1440×1080 (4:3) source shown as a 160 px circle with object-fit: cover. Cover scales the
+              image to the box height, so the rendered width is 160 × 4/3 ≈ 214 CSS px — `sizes` asks
+              for that width (428 px on 2x screens), otherwise the photo gets upscaled and blurry. */}
           <ChakraNextImage
             src={sidebarPhoto}
             width={160}
             height={160}
+            sizes="214px"
+            quality={90}
             alt={`Bohdan Harabadzhyu — ${t.arts.backToMain}`}
             borderRadius="full"
             w="160px"

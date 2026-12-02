@@ -6,7 +6,8 @@ export const FAKE_TRACK_DURATION_MS = 215_000;
 
 /**
  * Replace the SoundCloud widget (script + iframe) with a deterministic fake, so tests never
- * touch the network. Seeks are recorded in `window.__scSeeks`.
+ * touch the network. Seeks are recorded in `window.__scSeeks`; play/pause/seekTo calls, with the
+ * track URL of the iframe they were made on, in `window.__scCalls` as `[action, trackUrl]`.
  */
 export const mockSoundCloud = async (page: Page) => {
   await page.route('https://w.soundcloud.com/player/**', route =>
@@ -17,20 +18,19 @@ export const mockSoundCloud = async (page: Page) => {
       contentType: 'application/javascript',
       body: `
         (function () {
-          function Widget() {
+          function Widget(el) {
             var handlers = {};
+            var trackUrl = new URL(el.src).searchParams.get('url');
+            function record(action) { (window.__scCalls = window.__scCalls || []).push([action, trackUrl]); }
             return {
               bind: function (ev, cb) {
                 handlers[ev] = cb;
                 if (ev === 'ready') setTimeout(function () { cb(); }, 0);
               },
               unbind: function (ev) { delete handlers[ev]; },
-              load: function (url, opts) {
-                setTimeout(function () { opts && opts.callback && opts.callback(); }, 0);
-              },
-              play: function () { handlers.play && handlers.play(); },
-              pause: function () { handlers.pause && handlers.pause(); },
-              seekTo: function (ms) { (window.__scSeeks = window.__scSeeks || []).push(ms); },
+              play: function () { record('play'); handlers.play && handlers.play(); },
+              pause: function () { record('pause'); handlers.pause && handlers.pause(); },
+              seekTo: function (ms) { record('seekTo'); (window.__scSeeks = window.__scSeeks || []).push(ms); },
               getDuration: function (cb) { cb(${FAKE_TRACK_DURATION_MS}); }
             };
           }
