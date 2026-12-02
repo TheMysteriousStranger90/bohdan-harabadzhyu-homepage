@@ -106,11 +106,12 @@ const ArtsPage: NextPage = () => {
           </Box>
 
           {/* TrackDisplay stays mounted even when a poem is shown — it owns the
-              hidden SoundCloud iframe, and unmounting that crashes the widget script */}
+              hidden SoundCloud iframes, and unmounting them crashes the widget script */}
           {selectedTrack === null && selectedPoem && (
             <PoemDisplay key={selectedPoem.id} poem={selectedPoem} />
           )}
           <TrackDisplay
+            tracks={tracks}
             track={activeTrack}
             visible={selectedTrack !== null}
           />

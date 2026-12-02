@@ -6,8 +6,11 @@ import translations from '@/data/translations';
 import type {Track} from './ArtsSidebar';
 
 interface TrackDisplayProps {
+  /** All tracks: each one gets its own hidden SoundCloud iframe (see the pool notes below) */
+  tracks: Track[];
+  /** The selected track */
   track: Track;
-  /** When false, only the hidden audio iframe stays mounted and playback pauses */
+  /** When false, only the hidden audio iframes stay mounted and playback pauses */
   visible: boolean;
 }
 
@@ -15,7 +18,6 @@ interface TrackDisplayProps {
 interface SCWidget {
   bind: (event: string, callback: (e?: {currentPosition: number}) => void) => void;
   unbind: (event: string) => void;
-  load: (url: string, options?: {auto_play?: boolean; show_teaser?: boolean; callback?: () => void}) => void;
   play: () => void;
   pause: () => void;
   seekTo: (ms: number) => void;
@@ -56,9 +58,20 @@ const loadWidgetApi = (): Promise<void> => {
 const SEEK_STEP_MS = 5_000;
 const SEEK_PAGE_MS = 15_000;
 
-// If the widget is not ready (or a track switch has not finished) by then, show a fallback
-// message instead of an endless spinner. A late READY / load callback still recovers the player.
+// If a track's widget is not ready by then, show a fallback message instead of an endless
+// spinner (for a background track: move on to the next one). A late READY still recovers it.
 const PLAYER_TIMEOUT_MS = 15_000;
+
+const embedSrc = (url: string) =>
+  'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&auto_play=false&show_teaser=false';
+
+interface TrackStatus {
+  ready: boolean;
+  duration: number; // ms
+  timedOut: boolean;
+}
+
+const INITIAL_STATUS: TrackStatus = {ready: false, duration: 0, timedOut: false};
 
 const formatTime = (ms: number) => {
   const totalSec = Math.floor(ms / 1000);
@@ -85,156 +98,198 @@ const SoundCloudIcon: React.FC<{size?: number}> = ({size = 16}) => (
   </chakra.svg>
 );
 
-const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
+/**
+ * Custom player on top of hidden SoundCloud widgets.
+ *
+ * Iframe pool: every track has its own hidden iframe, created once and never re-pointed.
+ * widget.load() re-downloads the whole SoundCloud player page inside the iframe (measured 1–15 s
+ * per switch), so instead the selected track's iframe is mounted first, and after the track view
+ * has been shown once, the others are preloaded in the background one at a time. Switching to a
+ * preloaded track is instant. Iframes are never unmounted or shrunk: that crashes the widget script.
+ */
+const TrackDisplay: React.FC<TrackDisplayProps> = ({tracks, track, visible}) => {
   const {language} = useLanguage();
   const t = translations[language];
 
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const widgetRef = useRef<SCWidget | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const seekingRef = useRef(false);
-  const switchingRef = useRef(false);
-  // The iframe is created once and reused; track changes go through widget.load()
-  const initialUrlRef = useRef(track.url);
-  const loadedUrlRef = useRef(track.url);
-  // Identifies the latest widget.load() call, so a late callback of an earlier one is ignored
-  const loadIdRef = useRef(0);
-  const loadTimeoutRef = useRef<number | undefined>(undefined);
+  const iframesRef = useRef(new Map<number, HTMLIFrameElement>());
+  const iframeRefCallbacks = useRef(new Map<number, (el: HTMLIFrameElement | null) => void>());
+  const widgetsRef = useRef(new Map<number, SCWidget>());
+  const timersRef = useRef(new Map<number, number>());
+  const timersStartedRef = useRef(new Set<number>());
+  // Tracks that have played since they were last selected — reset to 0:00 when switching away
+  const playedRef = useRef(new Set<number>());
+  const activeIdRef = useRef(track.id);
+  const unmountedRef = useRef(false);
 
-  const [ready, setReady] = useState(false);
+  // Track ids that have an iframe, in mount order. The selected track is always among them.
+  const [mountedIds, setMountedIds] = useState<number[]>([track.id]);
+  if (!mountedIds.includes(track.id)) setMountedIds([...mountedIds, track.id]);
+
+  // Background preloading waits until the track view has been shown once (poem readers don't need it)
+  const [shownOnce, setShownOnce] = useState(visible);
+  if (visible && !shownOnce) setShownOnce(true);
+
+  const [apiReady, setApiReady] = useState(false);
+  // The widget API script failed to load
+  const [apiFailed, setApiFailed] = useState(false);
+  const [status, setStatus] = useState<Partial<Record<number, TrackStatus>>>({});
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0); // ms
-  const [duration, setDuration] = useState(0); // ms
-  // true while widget.load() for a newly selected track is in flight —
-  // blocks the Play button so a click can't race the SoundCloud widget
-  // (otherwise the click can land before the new track is actually loaded,
-  // silently getting dropped and requiring a second click to work)
-  const [switchingTrack, setSwitchingTrack] = useState(false);
-  // The widget API failed to load, or the widget did not respond in time
-  const [failed, setFailed] = useState(false);
 
-  // Player colors (theme tokens): the play button is a dark circle in light mode and a light one
-  // in dark mode; its icon takes the card color (card.bg). The bar uses player.track / player.fill.
+  const current = status[track.id];
+  const ready = !!current?.ready;
+  const duration = current?.duration ?? 0;
+  const failed = apiFailed || (!ready && !!current?.timedOut);
 
-  const embedSrc =
-    'https://w.soundcloud.com/player/?url=' +
-    encodeURIComponent(initialUrlRef.current) +
-    '&auto_play=false&show_teaser=false';
+  const updateStatus = (id: number, patch: Partial<TrackStatus>) =>
+    setStatus(s => ({...s, [id]: {...(s[id] ?? INITIAL_STATUS), ...patch}}));
 
-  // Widget setup — once per mount; the iframe itself is never re-created
+  // (Re)start a track's readiness timeout; it only fires if the track is still not ready
+  const startTimer = (id: number) => {
+    window.clearTimeout(timersRef.current.get(id));
+    updateStatus(id, {timedOut: false});
+    timersRef.current.set(
+      id,
+      window.setTimeout(() => {
+        if (unmountedRef.current) return;
+        setStatus(s => (s[id]?.ready ? s : {...s, [id]: {...(s[id] ?? INITIAL_STATUS), timedOut: true}}));
+      }, PLAYER_TIMEOUT_MS),
+    );
+  };
+
+  const iframeRef = (id: number) => {
+    let cb = iframeRefCallbacks.current.get(id);
+    if (!cb) {
+      cb = el => {
+        if (el) iframesRef.current.set(id, el);
+      };
+      iframeRefCallbacks.current.set(id, cb);
+    }
+    return cb;
+  };
+
+  // Load the widget API once; on unmount quiet every widget before the iframes leave the DOM,
+  // otherwise the SoundCloud script keeps polling detached elements and throws
   useEffect(() => {
-    let cancelled = false;
-
+    unmountedRef.current = false;
     loadWidgetApi()
       .then(() => {
-        if (cancelled || !iframeRef.current || !window.SC) return;
-        const widget = window.SC.Widget(iframeRef.current);
-        widgetRef.current = widget;
-        const Events = window.SC.Widget.Events;
-
-        widget.bind(Events.READY, () => {
-          if (cancelled) return;
-          setReady(true);
-          setFailed(false);
-          widget.getDuration(ms => {
-            if (!cancelled) setDuration(ms);
-          });
-        });
-        widget.bind(Events.PLAY, () => {
-          if (!cancelled) setPlaying(true);
-        });
-        widget.bind(Events.PAUSE, () => {
-          if (!cancelled) setPlaying(false);
-        });
-        widget.bind(Events.PLAY_PROGRESS, e => {
-          if (!cancelled && !seekingRef.current && !switchingRef.current && e) {
-            setPosition(e.currentPosition);
-          }
-        });
-        widget.bind(Events.FINISH, () => {
-          if (cancelled) return;
-          setPlaying(false);
-          setPosition(0);
-        });
+        if (!unmountedRef.current) setApiReady(true);
       })
       .catch(() => {
         // The SoundCloud link below still works; the player shows a fallback message
-        if (!cancelled) setFailed(true);
+        if (!unmountedRef.current) setApiFailed(true);
       });
 
+    const widgets = widgetsRef.current;
+    const timers = timersRef.current;
+    const timersStarted = timersStartedRef.current;
     return () => {
-      cancelled = true;
-      window.clearTimeout(loadTimeoutRef.current);
-      const widget = widgetRef.current;
-      widgetRef.current = null;
-      // Quiet the widget before the iframe leaves the DOM, otherwise the
-      // SoundCloud script keeps polling a detached element and throws
-      if (widget && window.SC) {
+      unmountedRef.current = true;
+      timers.forEach(id => window.clearTimeout(id));
+      timers.clear();
+      timersStarted.clear();
+      widgets.forEach(widget => {
         try {
           widget.pause();
-          Object.values(window.SC.Widget.Events).forEach(ev => widget.unbind(ev));
+          if (window.SC) Object.values(window.SC.Widget.Events).forEach(ev => widget.unbind(ev));
         } catch {
           /* iframe already detached */
         }
-      }
+      });
+      widgets.clear();
     };
   }, []);
 
-  // The widget never became ready (blocked iframe, network problems) — stop the spinner
+  // Each newly mounted iframe gets a readiness timeout
   useEffect(() => {
-    if (ready || failed) return;
-    const id = window.setTimeout(() => setFailed(true), PLAYER_TIMEOUT_MS);
-    return () => window.clearTimeout(id);
-  }, [ready, failed]);
+    mountedIds.forEach(id => {
+      if (timersStartedRef.current.has(id)) return;
+      timersStartedRef.current.add(id);
+      startTimer(id);
+    });
+    // startTimer only touches refs and state setters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mountedIds]);
 
-  // Switching to another track — reuse the same iframe via widget.load()
+  // Attach a widget to every mounted iframe once the API is there
   useEffect(() => {
-    if (!ready || loadedUrlRef.current === track.url) return;
-    loadedUrlRef.current = track.url;
+    if (!apiReady || !window.SC) return;
+    const Events = window.SC.Widget.Events;
+    mountedIds.forEach(id => {
+      const iframe = iframesRef.current.get(id);
+      if (!iframe || widgetsRef.current.has(id)) return;
+      const widget = window.SC!.Widget(iframe);
+      widgetsRef.current.set(id, widget);
+      const isActive = () => !unmountedRef.current && activeIdRef.current === id;
+
+      widget.bind(Events.READY, () => {
+        if (unmountedRef.current) return;
+        window.clearTimeout(timersRef.current.get(id));
+        updateStatus(id, {ready: true, timedOut: false});
+        widget.getDuration(ms => {
+          if (!unmountedRef.current) updateStatus(id, {duration: ms});
+        });
+      });
+      widget.bind(Events.PLAY, () => {
+        if (!isActive()) return;
+        playedRef.current.add(id);
+        setPlaying(true);
+      });
+      widget.bind(Events.PAUSE, () => {
+        if (isActive()) setPlaying(false);
+      });
+      widget.bind(Events.PLAY_PROGRESS, e => {
+        if (isActive() && !seekingRef.current && e) setPosition(e.currentPosition);
+      });
+      widget.bind(Events.FINISH, () => {
+        if (!isActive()) return;
+        setPlaying(false);
+        setPosition(0);
+      });
+    });
+  }, [apiReady, mountedIds]);
+
+  // Switching tracks: stop the previous one (back to 0:00) and show the new one from the start
+  useEffect(() => {
+    const prevId = activeIdRef.current;
+    if (prevId === track.id) return;
+    activeIdRef.current = track.id;
+
+    const prev = widgetsRef.current.get(prevId);
+    if (prev) {
+      prev.pause();
+      if (playedRef.current.has(prevId)) prev.seekTo(0);
+    }
+    playedRef.current.delete(prevId);
     seekingRef.current = false;
-    switchingRef.current = true;
-    widgetRef.current?.pause();
-
     setPlaying(false);
     setPosition(0);
-    setDuration(0);
-    setSwitchingTrack(true);
-    setFailed(false);
+    // A background track that timed out gets a fresh chance now that it is wanted
+    if (timersStartedRef.current.has(track.id)) startTimer(track.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [track.id]);
 
-    const loadId = ++loadIdRef.current;
-    const finishSwitch = () => {
-      window.clearTimeout(loadTimeoutRef.current);
-      switchingRef.current = false;
-      setSwitchingTrack(false);
-    };
-
-    window.clearTimeout(loadTimeoutRef.current);
-    loadTimeoutRef.current = window.setTimeout(() => {
-      if (loadId !== loadIdRef.current) return;
-      finishSwitch();
-      setFailed(true);
-    }, PLAYER_TIMEOUT_MS);
-
-    widgetRef.current?.load(track.url, {
-      auto_play: false,
-      show_teaser: false,
-      callback: () => {
-        if (loadId !== loadIdRef.current) return;
-        finishSwitch();
-        setFailed(false);
-        widgetRef.current?.getDuration(ms => setDuration(ms));
-      },
-    });
-  }, [ready, track.url]);
+  // Background preloading: one track at a time, after the selected one is ready
+  useEffect(() => {
+    if (!shownOnce || apiFailed || !ready) return;
+    const loading = mountedIds.some(id => id !== track.id && !status[id]?.ready && !status[id]?.timedOut);
+    if (loading) return;
+    const index = tracks.findIndex(x => x.id === track.id);
+    const next = [...tracks.slice(index + 1), ...tracks.slice(0, index)].find(x => !mountedIds.includes(x.id));
+    if (next) setMountedIds(ids => (ids.includes(next.id) ? ids : [...ids, next.id]));
+  }, [shownOnce, apiFailed, ready, mountedIds, status, track.id, tracks]);
 
   // Hidden (user switched to a poem) — pause, keep position
   useEffect(() => {
-    if (!visible) widgetRef.current?.pause();
+    if (!visible) widgetsRef.current.get(activeIdRef.current)?.pause();
   }, [visible]);
 
   const togglePlay = () => {
-    const widget = widgetRef.current;
-    if (!widget || !ready || switchingTrack) return;
+    const widget = widgetsRef.current.get(track.id);
+    if (!widget || !ready) return;
     if (playing) widget.pause();
     else widget.play();
   };
@@ -264,7 +319,7 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
     seekingRef.current = false;
     const newPosition = positionFromPointer(e.clientX);
     setPosition(newPosition);
-    widgetRef.current?.seekTo(newPosition);
+    widgetsRef.current.get(track.id)?.seekTo(newPosition);
   };
 
   // The gesture was interrupted (scroll took over, pointer capture lost): stop seeking without
@@ -277,11 +332,11 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
   const seekBy = (deltaMs: number) => {
     const next = Math.min(Math.max(position + deltaMs, 0), duration);
     setPosition(next);
-    widgetRef.current?.seekTo(next);
+    widgetsRef.current.get(track.id)?.seekTo(next);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!ready || !duration || switchingTrack) return;
+    if (!ready || !duration) return;
     switch (e.key) {
       case 'ArrowRight':
       case 'ArrowUp':
@@ -309,30 +364,37 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
     e.preventDefault();
   };
 
-  const seekable = ready && duration > 0 && !switchingTrack;
+  const seekable = ready && duration > 0;
   const progressPercent = duration ? (position / duration) * 100 : 0;
 
   return (
     <>
-      {/* Hidden SoundCloud iframe — audio engine only, UI is ours.
-          Mounted permanently (even when a poem is shown) and kept at a real
-          size offscreen: removing or shrinking it crashes the widget script */}
-      <chakra.iframe
-        ref={iframeRef}
-        title={track.title}
-        src={embedSrc}
-        allow="autoplay; encrypted-media"
-        position="fixed"
-        top="-200px"
-        left="-500px"
-        w="400px"
-        h="166px"
-        opacity={0}
-        pointerEvents="none"
-        border="none"
-        aria-hidden="true"
-        tabIndex={-1}
-      />
+      {/* Hidden SoundCloud iframes (the pool) — audio engines only, the UI is ours.
+          Mounted permanently (even when a poem is shown) and kept at a real size offscreen:
+          removing or shrinking them crashes the widget script */}
+      {mountedIds.map(id => {
+        const item = tracks.find(x => x.id === id);
+        if (!item) return null;
+        return (
+          <chakra.iframe
+            key={id}
+            ref={iframeRef(id)}
+            title={item.title}
+            src={embedSrc(item.url)}
+            allow="autoplay; encrypted-media"
+            position="fixed"
+            top="-200px"
+            left="-500px"
+            w="400px"
+            h="166px"
+            opacity={0}
+            pointerEvents="none"
+            border="none"
+            aria-hidden="true"
+            tabIndex={-1}
+          />
+        );
+      })}
 
       {visible && (
         <Flex
@@ -373,14 +435,14 @@ const TrackDisplay: React.FC<TrackDisplayProps> = ({track, visible}) => {
                 <IconButton
                   aria-label={playing ? t.arts.pause : t.arts.play}
                   icon={
-                    ready && !switchingTrack
+                    ready
                       ? playing
                         ? <FiPause size={20} />
                         : <FiPlay size={20} style={{marginLeft: '2px'}} />
                       : <Spinner size="sm" color="card.bg" />
                   }
                   onClick={togglePlay}
-                  isDisabled={!ready || switchingTrack}
+                  isDisabled={!ready}
                   isRound
                   size="lg"
                   bg="player.button"

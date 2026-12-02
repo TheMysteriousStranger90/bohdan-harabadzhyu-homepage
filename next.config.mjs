@@ -49,6 +49,11 @@ const nextConfig = (phase) => {
 
   return {
     reactStrictMode: true,
+    images: {
+      // Allowed `quality` values: 75 is the default, 90 is used for the photos (q75 softens faces).
+      // An explicit list also rejects arbitrary `q` values in /_next/image requests (and Next 16 requires it).
+      qualities: [75, 90],
+    },
     env: {
       NEXT_PUBLIC_SITE_URL: resolveSiteUrl(process.env, { allowLocalhost: isDev }),
       // Inlined into both the server and the client bundle, so the prerendered footer and the

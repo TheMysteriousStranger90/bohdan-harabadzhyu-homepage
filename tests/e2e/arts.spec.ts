@@ -271,3 +271,47 @@ test.describe('player fallback', () => {
     await expect(page.getByRole('link', { name: /Listen on SoundCloud/ })).toHaveAttribute('href', track2.url);
   });
 });
+
+test.describe('player iframe pool', () => {
+  const soundCloudFrames = (page: import('@playwright/test').Page) =>
+    page.locator('iframe[src^="https://w.soundcloud.com/player/"]');
+  const calls = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => (window as unknown as { __scCalls?: [string, string][] }).__scCalls ?? []);
+
+  test('poem readers get a single player iframe (no background preloading)', async ({ page }) => {
+    await page.goto(`/arts?poem=${poem3.id}`);
+    await expect(page.getByText(poem3.title, { exact: true }).first()).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(soundCloudFrames(page)).toHaveCount(1);
+  });
+
+  test('the track view preloads one iframe per track', async ({ page }) => {
+    await page.goto(`/arts?track=${track2.id}`);
+    await expect(soundCloudFrames(page)).toHaveCount(tracks.length);
+  });
+
+  test('switching tracks stops the previous one and the next is ready at once', async ({ page }) => {
+    const track3 = tracks[2];
+    await page.goto(`/arts?track=${track2.id}`);
+    await expect(soundCloudFrames(page)).toHaveCount(tracks.length);
+
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+
+    await page.getByRole('link', { name: track3.title, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/arts\\?track=${track3.id}$`));
+    await expect(page.getByRole('button', { name: 'Play' })).toBeEnabled();
+
+    const log = await calls(page);
+    // track 2 was paused and rewound; the new track was neither played nor touched
+    expect(log).toEqual([
+      ['play', track2.url],
+      ['pause', track2.url],
+      ['seekTo', track2.url],
+    ]);
+
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    expect((await calls(page)).at(-1)).toEqual(['play', track3.url]);
+  });
+});

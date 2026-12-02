@@ -28,6 +28,8 @@ const ProfileSection: React.FC<ProfileSectionProps> = ({ photo }) => {
               h="auto"
               src={photo}
               sizes="225px"
+              // The default q75 visibly softens the face at this size
+              quality={90}
               priority
               borderRadius="full"
               // The photo is the only content of the link, so its alt names the destination
